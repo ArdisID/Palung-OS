@@ -31,6 +31,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       unauthorizedHandler()
     }
+    const serverMessage = error.response?.data?.message
+    if (serverMessage && typeof serverMessage === 'string') {
+      error.message = serverMessage
+    }
     return Promise.reject(error)
   },
 )

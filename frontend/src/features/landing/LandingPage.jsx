@@ -40,7 +40,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { authService, USE_MOCK } from '@/lib/serviceAdapter'
+import { authService, publicService, USE_MOCK } from '@/lib/serviceAdapter'
 import { cn, daysToExpiry, STATUS_META } from '@/lib/utils'
 import { INITIAL_SEED } from '@/mock/seedData'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -250,24 +250,29 @@ function InteractiveDoiSparkline({ series, selectedIndex, onSelectIndex }) {
   )
 }
 
-function buildSeedMetrics() {
-  const puskesmasCount = INITIAL_SEED.facilities.filter(
+function buildSeedMetrics(source = INITIAL_SEED) {
+  const facilities = source.facilities || []
+  const medicines = source.medicines || []
+  const medicineBatches = source.medicineBatches || []
+  const redistributionRequests = source.redistributionRequests || []
+  const auditCount = source.auditCount ?? source.auditLogs?.length ?? 0
+
+  const puskesmasCount = facilities.filter(
     (f) => f.type === 'puskesmas',
   ).length
-  const batchCount = INITIAL_SEED.medicineBatches.length
-  const medicineCount = INITIAL_SEED.medicines.length
-  const nppMedicines = INITIAL_SEED.medicines.filter((m) => !m.is_redistributable)
+  const batchCount = medicineBatches.length
+  const medicineCount = medicines.length
+  const nppMedicines = medicines.filter((m) => !m.is_redistributable)
   const nppBlockedCount = nppMedicines.length
   const nppBlockedNames = nppMedicines.map((m) => m.generic_name).join(', ')
-  const auditCount = INITIAL_SEED.auditLogs.length
 
   const statusCounts = { kritis: 0, waspada: 0, aman: 0, surplus: 0 }
 
-  const batchDoiSeries = INITIAL_SEED.medicineBatches.map((b) => {
+  const batchDoiSeries = medicineBatches.map((b) => {
     const avail = Math.max(0, b.physical_qty - (b.reserved_qty || 0))
     const doi = Math.floor(avail / b.average_daily_usage)
     const daysLeft = daysToExpiry(b.expiry_date)
-    const fac = INITIAL_SEED.facilities.find((f) => f.id === b.facility_id)
+    const fac = facilities.find((f) => f.id === b.facility_id)
 
     let statusKey = 'surplus'
     if (doi <= 7) statusKey = 'kritis'
@@ -285,7 +290,7 @@ function buildSeedMetrics() {
     }
   })
 
-  const facilityTelemetry = INITIAL_SEED.facilities.map((fac) => {
+  const facilityTelemetry = facilities.map((fac) => {
     const coord = NETWORK_COORDS[fac.id] || {
       x: 50,
       y: 50,
@@ -303,12 +308,12 @@ function buildSeedMetrics() {
     }
   })
 
-  const activeFeed = INITIAL_SEED.redistributionRequests.map((req) => {
-    const donor = INITIAL_SEED.facilities.find((f) => f.id === req.donor_facility_id)
-    const receiver = INITIAL_SEED.facilities.find(
+  const activeFeed = redistributionRequests.map((req) => {
+    const donor = facilities.find((f) => f.id === req.donor_facility_id)
+    const receiver = facilities.find(
       (f) => f.id === req.receiver_facility_id,
     )
-    const med = INITIAL_SEED.medicines.find((m) => m.id === req.medicine_id)
+    const med = medicines.find((m) => m.id === req.medicine_id)
     return { ...req, donor, receiver, med }
   })
 
@@ -749,7 +754,23 @@ export function LandingPage() {
   const [selectedNodeId, setSelectedNodeId] = useState(2)
   const [selectedChartIdx, setSelectedChartIdx] = useState(0)
 
-  const metrics = SEED_METRICS
+  const [metrics, setMetrics] = useState(SEED_METRICS)
+
+  useEffect(() => {
+    if (USE_MOCK) return
+    let active = true
+    publicService
+      .getOverview()
+      .then((data) => {
+        if (active && data) {
+          setMetrics(buildSeedMetrics(data))
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
   const topTransfer = metrics.activeFeed[0]
   const chartSeries = metrics.batchDoiSeries.slice(0, 8)
   const activeChartPoint = chartSeries[selectedChartIdx] || chartSeries[0]

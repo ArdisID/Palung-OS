@@ -143,6 +143,23 @@ export const authService = {
   },
 
   async loginDemo(userId) {
+    if (!USE_MOCK) {
+      const demoEmailById = {
+        1: 'dinkes@palung.local',
+        2: 'apoteker.tlogosari@palung.local',
+        3: 'apoteker.banyumanik@palung.local',
+        4: 'kurir@palung.local',
+      }
+      const email = demoEmailById[userId]
+      if (!email) {
+        throw new Error('Akun demo tidak ditemukan.')
+      }
+      const { data } = await api.post('/auth/login', {
+        email,
+        password: 'palung2027',
+      })
+      return data
+    }
     await waitMock(100)
     const db = loadSimDb()
     const user = db.users.find((u) => u.id === userId)
@@ -919,6 +936,23 @@ export const masterDataService = {
     return {
       facilities: db.facilities,
       medicines: db.medicines,
+    }
+  },
+}
+
+export const publicService = {
+  async getOverview() {
+    if (!USE_MOCK) {
+      const { data } = await api.get('/public/overview')
+      return data
+    }
+    const db = loadSimDb()
+    return {
+      facilities: db.facilities,
+      medicines: db.medicines,
+      medicineBatches: db.medicineBatches,
+      redistributionRequests: db.redistributionRequests,
+      auditCount: db.auditLogs.length,
     }
   },
 }

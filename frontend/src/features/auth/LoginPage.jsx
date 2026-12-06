@@ -10,7 +10,7 @@ import {
   Truck,
   UserCheck,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -20,7 +20,7 @@ import { Badge } from '@/components/ui/badge'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Button } from '@/components/ui/Button'
 import { FormField } from '@/components/ui/FormField'
-import { authService, USE_MOCK } from '@/lib/serviceAdapter'
+import { authService, publicService, USE_MOCK } from '@/lib/serviceAdapter'
 import { cn } from '@/lib/utils'
 import { INITIAL_SEED } from '@/mock/seedData'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -86,6 +86,26 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [authSummary, setAuthSummary] = useState(AUTH_SUMMARY)
+
+  useEffect(() => {
+    if (USE_MOCK) return
+    let active = true
+    publicService
+      .getOverview()
+      .then((data) => {
+        if (active && data) {
+          setAuthSummary({
+            puskesmasCount: (data.facilities || []).filter((f) => f.type === 'puskesmas').length,
+            batchCount: (data.medicineBatches || []).length,
+          })
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   const {
     register,
@@ -299,76 +319,74 @@ export function LoginPage() {
           </div>
         </main>
 
-        {/* Bottom Quick-Akses Bar for Simulation Roles */}
-        {USE_MOCK && (
-          <section
-            aria-label="Akses cepat peran simulasi"
-            className="border-t border-slate-200/70 bg-[#F6F7F9] px-5 py-4 sm:px-9 lg:px-10"
-          >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-heading text-sm font-bold text-ink">
-                  Akses Cepat Simulasi Juri
-                </h2>
-                <p className="text-xs text-slate-600">
-                  Masuk 1 klik per peran atau isi email ke formulir (sandi: palung2027).
-                </p>
-              </div>
-              <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-xs font-semibold text-slate-700">
-                {AUTH_SUMMARY.puskesmasCount} PKM &middot; {AUTH_SUMMARY.batchCount} Batch
-              </span>
+        {/* Bottom Quick-Akses Bar for Demo Roles */}
+        <section
+          aria-label="Akses cepat akun demo"
+          className="border-t border-slate-200/70 bg-[#F6F7F9] px-5 py-4 sm:px-9 lg:px-10"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-heading text-sm font-bold text-ink">
+                {USE_MOCK ? 'Akses Cepat Simulasi Juri' : 'Akses Cepat Akun Demo'}
+              </h2>
+              <p className="text-xs text-slate-600">
+                Masuk 1 klik per peran atau isi email ke formulir (sandi: palung2027).
+              </p>
             </div>
+            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-xs font-semibold text-slate-700">
+              {authSummary.puskesmasCount} PKM &middot; {authSummary.batchCount} Batch
+            </span>
+          </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-              {DEMO_ACCOUNTS.map((acc) => {
-                const Icon = acc.Icon
-                return (
-                  <div
-                    key={acc.id}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white px-2.5 py-1.5 shadow-card transition-colors hover:border-slate-300 hover:bg-[#F8FAFC]"
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {DEMO_ACCOUNTS.map((acc) => {
+              const Icon = acc.Icon
+              return (
+                <div
+                  key={acc.id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white px-2.5 py-1.5 shadow-card transition-colors hover:border-slate-300 hover:bg-[#F8FAFC]"
+                >
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => handleDemoLogin(acc.id)}
+                    aria-label={acc.buttonLabel}
+                    className="group flex min-h-[44px] items-center justify-between gap-1.5 rounded-xl px-1.5 text-left font-heading text-xs font-bold text-ink transition-colors hover:text-[#0B1120] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 disabled:opacity-60"
                   >
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <span
+                        className={cn(
+                          'inline-flex size-7 shrink-0 items-center justify-center rounded-lg',
+                          acc.iconClass,
+                        )}
+                      >
+                        <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                      </span>
+                      <span className="truncate">{acc.buttonLabel}</span>
+                    </span>
+                    <ArrowRight
+                      className="size-3.5 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0B1120]"
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pl-1.5 text-xs">
+                    <span className="truncate font-mono text-[11px] text-slate-600" title={acc.email}>
+                      {acc.facilityLabel}
+                    </span>
                     <button
                       type="button"
-                      disabled={submitting}
-                      onClick={() => handleDemoLogin(acc.id)}
-                      aria-label={acc.buttonLabel}
-                      className="group flex min-h-[44px] items-center justify-between gap-1.5 rounded-xl px-1.5 text-left font-heading text-xs font-bold text-ink transition-colors hover:text-[#0B1120] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 disabled:opacity-60"
+                      onClick={() => handleFillAccount(acc.email)}
+                      className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0B1120] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15"
                     >
-                      <span className="inline-flex min-w-0 items-center gap-2">
-                        <span
-                          className={cn(
-                            'inline-flex size-7 shrink-0 items-center justify-center rounded-lg',
-                            acc.iconClass,
-                          )}
-                        >
-                          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                        </span>
-                        <span className="truncate">{acc.buttonLabel}</span>
-                      </span>
-                      <ArrowRight
-                        className="size-3.5 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0B1120]"
-                        aria-hidden="true"
-                      />
+                      Isi Form
                     </button>
-
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pl-1.5 text-xs">
-                      <span className="truncate font-mono text-[11px] text-slate-600" title={acc.email}>
-                        {acc.facilityLabel}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleFillAccount(acc.email)}
-                        className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0B1120] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15"
-                      >
-                        Isi Form
-                      </button>
-                    </div>
                   </div>
-                )
-              })}
-            </div>
-          </section>
-        )}
+                </div>
+              )
+            })}
+          </div>
+        </section>
       </div>
     </div>
   )
