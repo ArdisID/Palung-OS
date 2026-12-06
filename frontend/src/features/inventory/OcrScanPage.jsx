@@ -5,6 +5,7 @@ import {
   Camera,
   Check,
   Loader2,
+  RotateCw,
   ShieldCheck,
   Upload,
   ZoomIn,
@@ -45,32 +46,138 @@ const ocrVerifySchema = z.object({
     .positive('Pemakaian harian minimal 1.'),
 })
 
+const MONTH_MAP = {
+  JAN: '01',
+  JANUARI: '01',
+  FEB: '02',
+  FEBRUARI: '02',
+  MAR: '03',
+  MARET: '03',
+  APR: '04',
+  APRIL: '04',
+  MEI: '05',
+  MAY: '05',
+  JUN: '06',
+  JUNI: '06',
+  JUL: '07',
+  JULI: '07',
+  AGU: '08',
+  AGUSTUS: '08',
+  AUG: '08',
+  SEP: '09',
+  SEPTEMBER: '09',
+  OKT: '10',
+  OKTOBER: '10',
+  OCT: '10',
+  NOV: '11',
+  NOVEMBER: '11',
+  DES: '12',
+  DESEMBER: '12',
+  DEC: '12',
+}
+
 function parseOcrText(rawText) {
   const normalized = rawText.toUpperCase()
-  const batchMatch = normalized.match(
-    /(?:NO\.?\s*BATCH|BATCH|LOT)\s*[:#.-]?\s*([A-Z0-9-]{4,18})/,
+
+  // 1. Cari nomor batch berlabel (NO. BATCH, BATCH, LOT, BN, B.N)
+  const labeledBatchMatch = normalized.match(
+    /(?:NO\.?\s*BATCH|BATCH\s*NO\.?|BATCH|NO\.?\s*LOT|LOT\s*NO\.?|LOT|B\.?N\.?)\s*[:#.-]?\s*([A-Z0-9-]{4,18})/,
   )
+
+  // Fallback jika kemasan tidak mencetak label "BATCH:", cari kode alfanumerik khas batch (kombinasi huruf+angka)
+  let fallbackBatch = ''
+  if (!labeledBatchMatch) {
+    const candidates = normalized.match(/\b(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*\d)[A-Z0-9-]{6,14}\b/g) || []
+    const filtered = candidates.filter(
+      (c) =>
+        !/^(?:GTL|DKL|DBL|GKL|20\d{2}|10MG|500MG|200ML)/.test(c) &&
+        !/^\d{4}-\d{2}-\d{2}$/.test(c),
+    )
+    fallbackBatch = filtered[0] || ''
+  }
+
+  // 2. Cari tanggal kedaluwarsa dengan berbagai format (YYYY-MM-DD, DD-MM-YYYY, MM/YYYY, MM/YY, MON YYYY)
   const dateYmdMatch = normalized.match(
-    /(?:EXP|ED|EXPIRY)\s*[:.-]?\s*(20\d{2})[-/](\d{2})[-/](\d{2})/,
+    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)\s*[:.-]?\s*(20\d{2})[-/.](\d{2})[-/.](\d{2})/,
   )
   const dateDmyMatch = normalized.match(
-    /(?:EXP|ED|EXPIRY)\s*[:.-]?\s*(\d{2})[-/](\d{2})[-/](20\d{2})/,
+    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)\s*[:.-]?\s*(\d{2})[-/.](\d{2})[-/.](20\d{2})/,
   )
-  const dateMyMatch = normalized.match(/(?:EXP|ED|EXPIRY)\s*[:.-]?\s*(\d{2})[-/](20\d{2})/)
+  const dateMyFullMatch = normalized.match(
+    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)\s*[:.-]?\s*(\d{2})[-/.\s]+(20\d{2})/,
+  )
+  const dateMyShortMatch = normalized.match(
+    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)\s*[:.-]?\s*(\d{2})[-/.](\d{2})\b/,
+  )
+  const dateWordMonthMatch = normalized.match(
+    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)?\s*[:.-]?\s*(JANUARI|JAN|FEBRUARI|FEB|MARET|MAR|APRIL|APR|MEI|MAY|JUNI|JUN|JULI|JUL|AGUSTUS|AGU|AUG|SEPTEMBER|SEP|OKTOBER|OKT|OCT|NOVEMBER|NOV|DESEMBER|DES|DEC)\s*[-/.\s]*(20\d{2})/,
+  )
 
   let expiryDate = ''
   if (dateYmdMatch) {
     expiryDate = `${dateYmdMatch[1]}-${dateYmdMatch[2]}-${dateYmdMatch[3]}`
   } else if (dateDmyMatch) {
     expiryDate = `${dateDmyMatch[3]}-${dateDmyMatch[2]}-${dateDmyMatch[1]}`
-  } else if (dateMyMatch) {
-    expiryDate = `${dateMyMatch[2]}-${dateMyMatch[1]}-28`
+  } else if (dateMyFullMatch) {
+    expiryDate = `${dateMyFullMatch[2]}-${dateMyFullMatch[1]}-28`
+  } else if (dateWordMonthMatch) {
+    const mm = MONTH_MAP[dateWordMonthMatch[1]] || '01'
+    expiryDate = `${dateWordMonthMatch[2]}-${mm}-28`
+  } else if (dateMyShortMatch) {
+    const mm = Number(dateMyShortMatch[1])
+    if (mm >= 1 && mm <= 12) {
+      expiryDate = `20${dateMyShortMatch[2]}-${dateMyShortMatch[1]}-28`
+    }
   }
 
-  const batchNumber = batchMatch ? batchMatch[1] : ''
-  const confidence = batchNumber && expiryDate ? 'Tinggi' : 'Perlu Cek Ulang'
+  const batchNumber = labeledBatchMatch ? labeledBatchMatch[1] : fallbackBatch
+  const confidence =
+    batchNumber && expiryDate ? 'Tinggi' : batchNumber || expiryDate ? 'Sedang (Cek Ulang)' : 'Perlu Cek Ulang'
 
   return { batchNumber, expiryDate, confidence }
+}
+
+function loadImageElement(source) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    const isFile = source instanceof Blob
+    const objectUrl = isFile ? URL.createObjectURL(source) : null
+    img.onload = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+      resolve(img)
+    }
+    img.onerror = (err) => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+      reject(err)
+    }
+    img.src = isFile ? objectUrl : source
+  })
+}
+
+async function preprocessImageForOcr(source, rotationDeg = 0) {
+  const img = await loadImageElement(source)
+  const scale = Math.min(2.2, Math.max(1, 1400 / Math.max(img.width, img.height)))
+  const w = Math.round(img.width * scale)
+  const h = Math.round(img.height * scale)
+
+  const swapDims = rotationDeg === 90 || rotationDeg === 270
+  const canvas = document.createElement('canvas')
+  canvas.width = swapDims ? h : w
+  canvas.height = swapDims ? w : h
+  const ctx = canvas.getContext('2d')
+
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+  ctx.save()
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.rotate((rotationDeg * Math.PI) / 180)
+  ctx.filter = 'grayscale(100%) contrast(155%) brightness(105%)'
+  ctx.drawImage(img, -w / 2, -h / 2, w, h)
+  ctx.restore()
+
+  return canvas.toDataURL('image/png')
 }
 
 /**
@@ -115,7 +222,9 @@ export function OcrScanPage() {
   const navigate = useNavigate()
 
   const [previewUrl, setPreviewUrl] = useState(null)
-  const [zoomed, setZoomed] = useState(false)
+  const [zoomLevel, setZoomLevel] = useState(1)
+  const [rotation, setRotation] = useState(0)
+  const [highContrast, setHighContrast] = useState(false)
   const [ocrStatus, setOcrStatus] = useState({
     running: false,
     progress: 0,
@@ -184,33 +293,62 @@ export function OcrScanPage() {
           if (msg.status === 'recognizing text') {
             setOcrStatus((prev) => ({
               ...prev,
-              progress: Math.max(15, Math.round(msg.progress * 100)),
+              progress: Math.max(prev.progress, Math.min(95, Math.round(msg.progress * 100))),
             }))
           }
         },
       })
-      const {
-        data: { text },
-      } = await worker.recognize(imageSource)
+
+      const angles = [0, 90, 270, 180]
+      let bestBatch = ''
+      let bestExpiry = ''
+      const collectedTexts = []
+
+      for (let i = 0; i < angles.length; i++) {
+        const angle = angles[i]
+        const processedDataUrl = await preprocessImageForOcr(imageSource, angle)
+        const {
+          data: { text },
+        } = await worker.recognize(processedDataUrl)
+
+        const cleaned = text.trim()
+        if (cleaned) {
+          collectedTexts.push(angle === 0 ? cleaned : `[Rotasi ${angle}°]\n${cleaned}`)
+        }
+
+        const parsed = parseOcrText(text)
+        if (!bestBatch && parsed.batchNumber) bestBatch = parsed.batchNumber
+        if (!bestExpiry && parsed.expiryDate) bestExpiry = parsed.expiryDate
+
+        // Jika sudah lengkap di orientasi awal, hentikan pemindaian orientasi lain
+        if (bestBatch && bestExpiry) break
+      }
+
       await worker.terminate()
 
-      const parsed = parseOcrText(text)
-      if (parsed.batchNumber) {
-        setValue('batch_number', parsed.batchNumber, { shouldValidate: true })
+      if (bestBatch) {
+        setValue('batch_number', bestBatch, { shouldValidate: true })
       }
-      if (parsed.expiryDate) {
-        setValue('expiry_date', parsed.expiryDate, { shouldValidate: true })
+      if (bestExpiry) {
+        setValue('expiry_date', bestExpiry, { shouldValidate: true })
       }
+
+      const finalConfidence =
+        bestBatch && bestExpiry
+          ? 'Tinggi'
+          : bestBatch || bestExpiry
+            ? 'Sedang (Cek Ulang)'
+            : 'Perlu Cek Ulang'
 
       setOcrStatus({
         running: false,
         progress: 100,
-        rawText: text.trim(),
-        confidence: parsed.confidence,
+        rawText: collectedTexts.join('\n\n---\n\n'),
+        confidence: finalConfidence,
         error: null,
       })
 
-      if (parsed.batchNumber || parsed.expiryDate) {
+      if (bestBatch || bestExpiry) {
         toast.success('Ekstraksi teks kemasan selesai. Periksa ulang sebelum menyimpan.')
       } else {
         toast.warning('Teks terbaca tetapi pola Batch/EXP belum cocok. Isi manual di form kanan.')
@@ -238,12 +376,16 @@ export function OcrScanPage() {
       toast.error('Ukuran gambar maksimal 5 MB.')
       return
     }
+    setRotation(0)
+    setZoomLevel(1)
     const url = URL.createObjectURL(file)
     setPreviewUrl(url)
     runOcrOnImageSource(file)
   }
 
   function handleUseSamplePackaging() {
+    setRotation(0)
+    setZoomLevel(1)
     const dataUrl = generateSamplePackagingDataUrl()
     setPreviewUrl(dataUrl)
     runOcrOnImageSource(dataUrl)
@@ -304,16 +446,43 @@ export function OcrScanPage() {
             </div>
 
             {previewUrl && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setZoomed((z) => !z)}
-                aria-pressed={zoomed}
-                className="min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold text-ink hover:bg-mist"
-              >
-                <ZoomIn className="size-4" aria-hidden="true" />
-                <span>{zoomed ? 'Zoom 1x' : 'Perbesar 1.5x'}</span>
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setRotation((r) => (r + 90) % 360)}
+                  className="min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold text-ink hover:bg-mist"
+                >
+                  <RotateCw className="size-4" aria-hidden="true" />
+                  <span>Putar 90°</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setHighContrast((c) => !c)}
+                  aria-pressed={highContrast}
+                  className={cn(
+                    'min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold hover:bg-mist',
+                    highContrast ? 'border-ink bg-ink text-white hover:bg-slate-800' : 'text-ink',
+                  )}
+                >
+                  <span>{highContrast ? 'Kontras: Tinggi' : 'Kontras Tinggi'}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setZoomLevel((z) => (z === 1 ? 1.75 : z === 1.75 ? 2.5 : 1))
+                  }
+                  aria-pressed={zoomLevel > 1}
+                  className="min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold text-ink hover:bg-mist"
+                >
+                  <ZoomIn className="size-4" aria-hidden="true" />
+                  <span>
+                    {zoomLevel === 1 ? 'Zoom 1.75x' : zoomLevel === 1.75 ? 'Zoom 2.5x' : 'Reset 1x'}
+                  </span>
+                </Button>
+              </div>
             )}
           </CardHeader>
 
@@ -348,18 +517,28 @@ export function OcrScanPage() {
               </Button>
             </div>
 
-            <div className="overflow-auto rounded-2xl border border-slate-200/80 bg-mist p-3.5">
+            <div className="max-h-[460px] min-h-[280px] overflow-auto rounded-2xl border border-slate-200/80 bg-mist p-3.5">
               {previewUrl ? (
-                <img
-                  src={previewUrl}
-                  alt="Pratinjau kemasan obat untuk verifikasi nomor batch dan kedaluwarsa"
-                  width={640}
-                  height={360}
-                  className={cn(
-                    'mx-auto rounded-xl border border-slate-200 bg-white object-contain transition-transform duration-150',
-                    zoomed ? 'origin-top-left scale-150' : 'max-h-72 w-full',
-                  )}
-                />
+                <div
+                  className="mx-auto flex items-center justify-center"
+                  style={{
+                    width: `${zoomLevel * 100}%`,
+                    minWidth: '100%',
+                  }}
+                >
+                  <img
+                    src={previewUrl}
+                    alt="Pratinjau kemasan obat untuk verifikasi nomor batch dan kedaluwarsa"
+                    style={{
+                      transform: `rotate(${rotation}deg)`,
+                      filter: highContrast ? 'grayscale(100%) contrast(175%) brightness(108%)' : 'none',
+                    }}
+                    className={cn(
+                      'w-full rounded-xl border border-slate-200 bg-white object-contain transition-all duration-150',
+                      zoomLevel === 1 ? 'max-h-[410px]' : '',
+                    )}
+                  />
+                </div>
               ) : (
                 <div className="flex h-60 flex-col items-center justify-center gap-2 text-center">
                   <div className="flex size-12 items-center justify-center rounded-full border border-slate-200 bg-white text-ink-muted">
