@@ -5,6 +5,7 @@ import {
   Camera,
   Check,
   Loader2,
+  RefreshCw,
   RotateCw,
   ShieldCheck,
   Upload,
@@ -49,92 +50,195 @@ const ocrVerifySchema = z.object({
 const MONTH_MAP = {
   JAN: '01',
   JANUARI: '01',
+  JANUARY: '01',
   FEB: '02',
   FEBRUARI: '02',
+  FEBRUARY: '02',
   MAR: '03',
   MARET: '03',
+  MARCH: '03',
   APR: '04',
   APRIL: '04',
   MEI: '05',
   MAY: '05',
   JUN: '06',
   JUNI: '06',
+  JUNE: '06',
   JUL: '07',
   JULI: '07',
+  JULY: '07',
   AGU: '08',
+  AGT: '08',
   AGUSTUS: '08',
   AUG: '08',
+  AUGUST: '08',
   SEP: '09',
+  SEPT: '09',
   SEPTEMBER: '09',
   OKT: '10',
   OKTOBER: '10',
   OCT: '10',
+  OCTOBER: '10',
   NOV: '11',
+  NOP: '11',
   NOVEMBER: '11',
+  NOPEMBER: '11',
   DES: '12',
   DESEMBER: '12',
   DEC: '12',
+  DECEMBER: '12',
 }
 
-function parseOcrText(rawText) {
+const MONTH_NAMES_PATTERN = Object.keys(MONTH_MAP)
+  .sort((a, b) => b.length - a.length)
+  .join('|')
+
+const MEDICINE_ALIASES = {
+  amoksisilin: 'amoxicillin',
+  parasetamol: 'paracetamol',
+  kodein: 'codeine',
+}
+
+function pad2(val) {
+  return String(val).padStart(2, '0')
+}
+
+function toFullYear(yearStr) {
+  return yearStr.length === 2 ? `20${yearStr}` : yearStr
+}
+
+function formatValidDate(yearStr, monthStr, dayStr = null) {
+  const year = Number(toFullYear(yearStr))
+  const month = Number(monthStr)
+  if (year < 2020 || year > 2045 || month < 1 || month > 12) return ''
+  const maxDay = new Date(year, month, 0).getDate()
+  const day = dayStr ? Number(dayStr) : maxDay
+  if (day < 1 || day > maxDay) return ''
+  return `${year}-${pad2(month)}-${pad2(day)}`
+}
+
+function extractExpiryDate(normalizedText) {
+  const expPrefix =
+    '(?:EXP\\.?\\s*DATE|EXPIRY\\s*DATE|EXPIRY|EXP|E\\.?D\\.?|KEDALUWARSA|KADALUARSA|BAIK\\s*DIGUNAKAN\\s*SEBELUM|USE\\s*BEFORE)'
+
+  // 1. Tanggal berlabel EXP/ED
+  const ymdLabeled = normalizedText.match(
+    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(20\\d{2})\\s*[-/.]\\s*(\\d{1,2})\\s*[-/.]\\s*(\\d{1,2})`),
+  )
+  if (ymdLabeled) {
+    const d = formatValidDate(ymdLabeled[1], ymdLabeled[2], ymdLabeled[3])
+    if (d) return d
+  }
+
+  const dmyLabeled = normalizedText.match(
+    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(\\d{1,2})\\s*[-/.]\\s*(\\d{1,2})\\s*[-/.]\\s*(20\\d{2}|\\d{2})\\b`),
+  )
+  if (dmyLabeled) {
+    const d = formatValidDate(dmyLabeled[3], dmyLabeled[2], dmyLabeled[1])
+    if (d) return d
+  }
+
+  const dWordLabeled = normalizedText.match(
+    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(\\d{1,2})?\\s*[-/.\\s]*(${MONTH_NAMES_PATTERN})\\s*[-/.\\s]*(20\\d{2}|\\d{2})\\b`),
+  )
+  if (dWordLabeled) {
+    const mm = MONTH_MAP[dWordLabeled[2]]
+    const d = formatValidDate(dWordLabeled[3], mm, dWordLabeled[1] || null)
+    if (d) return d
+  }
+
+  const ymLabeled = normalizedText.match(
+    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(20\\d{2})\\s*[-/.\\s]+(\\d{1,2})\\b`),
+  )
+  if (ymLabeled) {
+    const d = formatValidDate(ymLabeled[1], ymLabeled[2])
+    if (d) return d
+  }
+
+  const myLabeled = normalizedText.match(
+    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(\\d{1,2})\\s*[-/.\\s]+(20\\d{2}|\\d{2})\\b`),
+  )
+  if (myLabeled) {
+    const d = formatValidDate(myLabeled[2], myLabeled[1])
+    if (d) return d
+  }
+
+  // 2. Fallback tanpa label EXP/ED: hindari baris tanggal produksi (MFG/MFD/PROD)
+  const nonMfgLines = normalizedText
+    .split(/\r?\n/)
+    .filter((line) => !/\b(?:MFG|MFD|PROD\.?\s*DATE|TGL\.?\s*PROD|DOM)\b/.test(line))
+    .join('\n')
+
+  const dmyUnlabeled = nonMfgLines.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/)
+  if (dmyUnlabeled) {
+    const d = formatValidDate(dmyUnlabeled[3], dmyUnlabeled[2], dmyUnlabeled[1])
+    if (d) return d
+  }
+
+  const wordUnlabeled = nonMfgLines.match(
+    new RegExp(`\\b(?:(\\d{1,2})\\s*[-/.\\s]+)?(${MONTH_NAMES_PATTERN})\\s*[-/.\\s]+(20\\d{2})\\b`),
+  )
+  if (wordUnlabeled) {
+    const mm = MONTH_MAP[wordUnlabeled[2]]
+    const d = formatValidDate(wordUnlabeled[3], mm, wordUnlabeled[1] || null)
+    if (d) return d
+  }
+
+  const myUnlabeled = nonMfgLines.match(/\b(\d{2})[-/.](20\d{2})\b/)
+  if (myUnlabeled) {
+    const d = formatValidDate(myUnlabeled[2], myUnlabeled[1])
+    if (d) return d
+  }
+
+  return ''
+}
+
+function matchMedicineFromText(rawText, medicines = []) {
+  if (!rawText || !medicines.length) return null
+  let searchable = rawText.toLowerCase()
+  for (const [alias, canonical] of Object.entries(MEDICINE_ALIASES)) {
+    searchable = searchable.replaceAll(alias, canonical)
+  }
+
+  for (const med of medicines) {
+    const generic = (med.generic_name || '').toLowerCase()
+    const firstWord = generic.split(/\s+/)[0]
+    if (generic && searchable.includes(generic)) return med
+    if (firstWord && firstWord.length >= 5 && searchable.includes(firstWord)) return med
+  }
+  return null
+}
+
+function parseOcrText(rawText, medicines = []) {
   const normalized = rawText.toUpperCase()
 
-  // 1. Cari nomor batch berlabel (NO. BATCH, BATCH, LOT, BN, B.N)
+  // 1. Cari nomor batch berlabel (NO. BATCH, BATCH NO, B.NO, BN, NO. LOT, LOT, BETS, KODE PROD)
   const labeledBatchMatch = normalized.match(
-    /(?:NO\.?\s*BATCH|BATCH\s*NO\.?|BATCH|NO\.?\s*LOT|LOT\s*NO\.?|LOT|B\.?N\.?)\s*[:#.-]?\s*([A-Z0-9-]{4,18})/,
+    /(?:NO\.?\s*(?:BATCH|BETS|LOT)|(?:BATCH|BETS|LOT)\s*(?:NO\.?|NUM\.?)?|B\.?\s*N\.?|B\.?\s*NO\.?|KODE\s*PROD(?:UKSI)?)\s*[:#.-]?\s*([A-Z0-9][A-Z0-9-]{3,19})/,
   )
 
-  // Fallback jika kemasan tidak mencetak label "BATCH:", cari kode alfanumerik khas batch (kombinasi huruf+angka)
+  // Fallback jika kemasan tidak mencetak label batch yang terbaca jelas
   let fallbackBatch = ''
   if (!labeledBatchMatch) {
-    const candidates = normalized.match(/\b(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*\d)[A-Z0-9-]{6,14}\b/g) || []
+    const candidates =
+      normalized.match(/\b(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*\d)[A-Z0-9-]{6,16}\b/g) || []
     const filtered = candidates.filter(
       (c) =>
-        !/^(?:GTL|DKL|DBL|GKL|20\d{2}|10MG|500MG|200ML)/.test(c) &&
+        !/^(?:GTL|DKL|DBL|GKL|GSL|GNL|DKI|DTI|TR\d|SD\d|SI\d|20\d{2}|NIE)/.test(c) &&
+        !/^\d+(?:MG|ML|MCG|IU|GR|G)$/.test(c) &&
         !/^\d{4}-\d{2}-\d{2}$/.test(c),
     )
     fallbackBatch = filtered[0] || ''
   }
 
-  // 2. Cari tanggal kedaluwarsa dengan berbagai format (YYYY-MM-DD, DD-MM-YYYY, MM/YYYY, MM/YY, MON YYYY)
-  const dateYmdMatch = normalized.match(
-    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)\s*[:.-]?\s*(20\d{2})[-/.](\d{2})[-/.](\d{2})/,
-  )
-  const dateDmyMatch = normalized.match(
-    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)\s*[:.-]?\s*(\d{2})[-/.](\d{2})[-/.](20\d{2})/,
-  )
-  const dateMyFullMatch = normalized.match(
-    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)\s*[:.-]?\s*(\d{2})[-/.\s]+(20\d{2})/,
-  )
-  const dateMyShortMatch = normalized.match(
-    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)\s*[:.-]?\s*(\d{2})[-/.](\d{2})\b/,
-  )
-  const dateWordMonthMatch = normalized.match(
-    /(?:EXP\.?\s*DATE|EXPIRY|EXP|ED)?\s*[:.-]?\s*(JANUARI|JAN|FEBRUARI|FEB|MARET|MAR|APRIL|APR|MEI|MAY|JUNI|JUN|JULI|JUL|AGUSTUS|AGU|AUG|SEPTEMBER|SEP|OKTOBER|OKT|OCT|NOVEMBER|NOV|DESEMBER|DES|DEC)\s*[-/.\s]*(20\d{2})/,
-  )
-
-  let expiryDate = ''
-  if (dateYmdMatch) {
-    expiryDate = `${dateYmdMatch[1]}-${dateYmdMatch[2]}-${dateYmdMatch[3]}`
-  } else if (dateDmyMatch) {
-    expiryDate = `${dateDmyMatch[3]}-${dateDmyMatch[2]}-${dateDmyMatch[1]}`
-  } else if (dateMyFullMatch) {
-    expiryDate = `${dateMyFullMatch[2]}-${dateMyFullMatch[1]}-28`
-  } else if (dateWordMonthMatch) {
-    const mm = MONTH_MAP[dateWordMonthMatch[1]] || '01'
-    expiryDate = `${dateWordMonthMatch[2]}-${mm}-28`
-  } else if (dateMyShortMatch) {
-    const mm = Number(dateMyShortMatch[1])
-    if (mm >= 1 && mm <= 12) {
-      expiryDate = `20${dateMyShortMatch[2]}-${dateMyShortMatch[1]}-28`
-    }
-  }
-
+  // 2. Cari tanggal kedaluwarsa dengan berbagai format kemasan obat asli
+  const expiryDate = extractExpiryDate(normalized)
   const batchNumber = labeledBatchMatch ? labeledBatchMatch[1] : fallbackBatch
+  const matchedMedicine = matchMedicineFromText(rawText, medicines)
   const confidence =
     batchNumber && expiryDate ? 'Tinggi' : batchNumber || expiryDate ? 'Sedang (Cek Ulang)' : 'Perlu Cek Ulang'
 
-  return { batchNumber, expiryDate, confidence }
+  return { batchNumber, expiryDate, matchedMedicine, confidence }
 }
 
 function loadImageElement(source) {
@@ -155,9 +259,69 @@ function loadImageElement(source) {
   })
 }
 
-async function preprocessImageForOcr(source, rotationDeg = 0) {
+async function fileToCompressedDataUrl(file, maxDim = 1000) {
+  const img = await loadImageElement(file)
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height))
+  const w = Math.max(1, Math.round(img.width * scale))
+  const h = Math.max(1, Math.round(img.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillRect(0, 0, w, h)
+  ctx.drawImage(img, 0, 0, w, h)
+  return canvas.toDataURL('image/jpeg', 0.82)
+}
+
+function applyOtsuThreshold(ctx, width, height) {
+  const imgData = ctx.getImageData(0, 0, width, height)
+  const data = imgData.data
+  const hist = new Int32Array(256)
+  const total = width * height
+
+  for (let i = 0; i < data.length; i += 4) {
+    const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2])
+    hist[lum] += 1
+  }
+
+  let sum = 0
+  for (let t = 0; t < 256; t++) sum += t * hist[t]
+
+  let sumB = 0
+  let wB = 0
+  let maxVar = 0
+  let threshold = 128
+
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t]
+    if (wB === 0) continue
+    const wF = total - wB
+    if (wF === 0) break
+    sumB += t * hist[t]
+    const mB = sumB / wB
+    const mF = (sum - sumB) / wF
+    const betweenVar = wB * wF * (mB - mF) * (mB - mF)
+    if (betweenVar > maxVar) {
+      maxVar = betweenVar
+      threshold = t
+    }
+  }
+
+  for (let i = 0; i < data.length; i += 4) {
+    const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]
+    const val = lum >= threshold ? 255 : 0
+    data[i] = val
+    data[i + 1] = val
+    data[i + 2] = val
+  }
+
+  ctx.putImageData(imgData, 0, 0)
+}
+
+async function preprocessImageForOcr(source, rotationDeg = 0, mode = 'contrast') {
   const img = await loadImageElement(source)
-  const scale = Math.min(2.2, Math.max(1, 1400 / Math.max(img.width, img.height)))
+  const scale = Math.min(2.4, Math.max(1, 1800 / Math.max(img.width, img.height)))
   const w = Math.round(img.width * scale)
   const h = Math.round(img.height * scale)
 
@@ -173,44 +337,16 @@ async function preprocessImageForOcr(source, rotationDeg = 0) {
   ctx.save()
   ctx.translate(canvas.width / 2, canvas.height / 2)
   ctx.rotate((rotationDeg * Math.PI) / 180)
-  ctx.filter = 'grayscale(100%) contrast(155%) brightness(105%)'
+  ctx.filter =
+    mode === 'threshold'
+      ? 'grayscale(100%) contrast(135%) brightness(105%)'
+      : 'grayscale(100%) contrast(160%) brightness(106%)'
   ctx.drawImage(img, -w / 2, -h / 2, w, h)
   ctx.restore()
 
-  return canvas.toDataURL('image/png')
-}
-
-/**
- * Menghasilkan gambar kemasan obat sintetis di browser agar fitur Tesseract OCR
- * dapat diuji langsung tanpa harus mencari foto eksternal.
- */
-function generateSamplePackagingDataUrl() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 640
-  canvas.height = 360
-  const ctx = canvas.getContext('2d')
-
-  ctx.fillStyle = '#FFFFFF'
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.strokeStyle = '#0B1120'
-  ctx.lineWidth = 4
-  ctx.strokeRect(18, 18, 604, 324)
-
-  ctx.fillStyle = '#0F766E'
-  ctx.fillRect(18, 18, 604, 68)
-
-  ctx.fillStyle = '#FFFFFF'
-  ctx.font = 'bold 28px sans-serif'
-  ctx.fillText('AMOXICILLIN 500 MG KAPLET', 38, 62)
-
-  ctx.fillStyle = '#0B1120'
-  ctx.font = 'bold 30px monospace'
-  ctx.fillText('NO. BATCH: AMX-2611B', 42, 162)
-  ctx.fillText('EXP: 2027-08-25', 42, 224)
-
-  ctx.font = '20px sans-serif'
-  ctx.fillStyle = '#475569'
-  ctx.fillText('Simpan pada suhu di bawah 30 C', 42, 294)
+  if (mode === 'threshold') {
+    applyOtsuThreshold(ctx, canvas.width, canvas.height)
+  }
 
   return canvas.toDataURL('image/png')
 }
@@ -225,6 +361,7 @@ export function OcrScanPage() {
   const [zoomLevel, setZoomLevel] = useState(1)
   const [rotation, setRotation] = useState(0)
   const [highContrast, setHighContrast] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
   const [ocrStatus, setOcrStatus] = useState({
     running: false,
     progress: 0,
@@ -238,6 +375,8 @@ export function OcrScanPage() {
     queryKey: ['master-data'],
     queryFn: () => masterDataService.getOverview(),
   })
+
+  const medicines = useMemo(() => masterQuery.data?.medicines || [], [masterQuery.data?.medicines])
 
   const {
     register,
@@ -276,11 +415,14 @@ export function OcrScanPage() {
     },
   })
 
-  async function runOcrOnImageSource(imageSource) {
+  async function runOcrOnImageSource(
+    imageSource,
+    { preferredAngle = 0, forceThreshold = false } = {},
+  ) {
     setVerifiedChecked(false)
     setOcrStatus({
       running: true,
-      progress: 10,
+      progress: 8,
       rawText: '',
       confidence: null,
       error: null,
@@ -299,14 +441,21 @@ export function OcrScanPage() {
         },
       })
 
-      const angles = [0, 90, 270, 180]
+      const baseAngles = [0, 90, 270, 180]
+      const angles = [
+        preferredAngle,
+        ...baseAngles.filter((a) => a !== preferredAngle),
+      ]
       let bestBatch = ''
       let bestExpiry = ''
+      let bestMedicine = null
+      let strongestAngle = preferredAngle
+      let longestTextLen = -1
       const collectedTexts = []
+      const primaryMode = forceThreshold ? 'threshold' : 'contrast'
 
-      for (let i = 0; i < angles.length; i++) {
-        const angle = angles[i]
-        const processedDataUrl = await preprocessImageForOcr(imageSource, angle)
+      for (const angle of angles) {
+        const processedDataUrl = await preprocessImageForOcr(imageSource, angle, primaryMode)
         const {
           data: { text },
         } = await worker.recognize(processedDataUrl)
@@ -314,18 +463,49 @@ export function OcrScanPage() {
         const cleaned = text.trim()
         if (cleaned) {
           collectedTexts.push(angle === 0 ? cleaned : `[Rotasi ${angle}°]\n${cleaned}`)
+          if (cleaned.length > longestTextLen) {
+            longestTextLen = cleaned.length
+            strongestAngle = angle
+          }
         }
 
-        const parsed = parseOcrText(text)
+        const parsed = parseOcrText(text, medicines)
         if (!bestBatch && parsed.batchNumber) bestBatch = parsed.batchNumber
         if (!bestExpiry && parsed.expiryDate) bestExpiry = parsed.expiryDate
+        if (!bestMedicine && parsed.matchedMedicine) bestMedicine = parsed.matchedMedicine
 
-        // Jika sudah lengkap di orientasi awal, hentikan pemindaian orientasi lain
         if (bestBatch && bestExpiry) break
+      }
+
+      // Pass ke-2 (binarisasi Otsu) untuk cetakan dot-matrix/emboss pada blister atau kardus
+      if ((!bestBatch || !bestExpiry) && primaryMode !== 'threshold') {
+        const thresholdDataUrl = await preprocessImageForOcr(
+          imageSource,
+          strongestAngle,
+          'threshold',
+        )
+        const {
+          data: { text: thresholdText },
+        } = await worker.recognize(thresholdDataUrl)
+
+        const cleanedThreshold = thresholdText.trim()
+        if (cleanedThreshold) {
+          collectedTexts.push(`[Kontras Adaptif ${strongestAngle}°]\n${cleanedThreshold}`)
+        }
+
+        const parsedThreshold = parseOcrText(thresholdText, medicines)
+        if (!bestBatch && parsedThreshold.batchNumber) bestBatch = parsedThreshold.batchNumber
+        if (!bestExpiry && parsedThreshold.expiryDate) bestExpiry = parsedThreshold.expiryDate
+        if (!bestMedicine && parsedThreshold.matchedMedicine) {
+          bestMedicine = parsedThreshold.matchedMedicine
+        }
       }
 
       await worker.terminate()
 
+      if (bestMedicine) {
+        setValue('medicine_id', String(bestMedicine.id), { shouldValidate: true })
+      }
       if (bestBatch) {
         setValue('batch_number', bestBatch, { shouldValidate: true })
       }
@@ -351,7 +531,9 @@ export function OcrScanPage() {
       if (bestBatch || bestExpiry) {
         toast.success('Ekstraksi teks kemasan selesai. Periksa ulang sebelum menyimpan.')
       } else {
-        toast.warning('Teks terbaca tetapi pola Batch/EXP belum cocok. Isi manual di form kanan.')
+        toast.warning(
+          'Teks terbaca tetapi pola Batch/EXP belum cocok. Putar foto atau isi manual di form kanan.',
+        )
       }
     } catch {
       setOcrStatus({
@@ -365,33 +547,40 @@ export function OcrScanPage() {
     }
   }
 
+  async function processSelectedFile(file) {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      toast.error('Berkas harus berupa gambar kemasan obat (JPG, PNG, WEBP).')
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Ukuran gambar maksimal 10 MB.')
+      return
+    }
+    setRotation(0)
+    setZoomLevel(1)
+    setHighContrast(false)
+    try {
+      const dataUrl = await fileToCompressedDataUrl(file)
+      setPreviewUrl(dataUrl)
+      await runOcrOnImageSource(dataUrl)
+    } catch {
+      toast.error('Gagal membaca berkas gambar. Coba unggah foto lain.')
+    }
+  }
+
   function handleFileChange(event) {
     const file = event.target.files?.[0]
-    if (!file) return
-    if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      toast.error('Format berkas harus JPG atau PNG.')
-      return
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Ukuran gambar maksimal 5 MB.')
-      return
-    }
-    setRotation(0)
-    setZoomLevel(1)
-    const url = URL.createObjectURL(file)
-    setPreviewUrl(url)
-    runOcrOnImageSource(file)
+    event.target.value = ''
+    processSelectedFile(file)
   }
 
-  function handleUseSamplePackaging() {
-    setRotation(0)
-    setZoomLevel(1)
-    const dataUrl = generateSamplePackagingDataUrl()
-    setPreviewUrl(dataUrl)
-    runOcrOnImageSource(dataUrl)
+  function handleDrop(event) {
+    event.preventDefault()
+    setIsDragging(false)
+    const file = event.dataTransfer?.files?.[0]
+    processSelectedFile(file)
   }
-
-  const medicines = masterQuery.data?.medicines || []
 
   return (
     <div className="flex flex-col gap-5">
@@ -448,6 +637,23 @@ export function OcrScanPage() {
             {previewUrl && (
               <div className="flex flex-wrap items-center gap-2">
                 <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={ocrStatus.running}
+                  onClick={() =>
+                    runOcrOnImageSource(previewUrl, {
+                      preferredAngle: rotation,
+                      forceThreshold: highContrast,
+                    })
+                  }
+                  className="min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold text-ink hover:bg-mist"
+                >
+                  <RefreshCw className="size-4" aria-hidden="true" />
+                  <span>Pindai Ulang</span>
+                </Button>
+                <Button
+                  type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setRotation((r) => (r + 90) % 360)}
@@ -457,6 +663,7 @@ export function OcrScanPage() {
                   <span>Putar 90°</span>
                 </Button>
                 <Button
+                  type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setHighContrast((c) => !c)}
@@ -469,6 +676,7 @@ export function OcrScanPage() {
                   <span>{highContrast ? 'Kontras: Tinggi' : 'Kontras Tinggi'}</span>
                 </Button>
                 <Button
+                  type="button"
                   variant="outline"
                   size="sm"
                   onClick={() =>
@@ -495,29 +703,47 @@ export function OcrScanPage() {
                 )}
               >
                 <Upload className="size-4" aria-hidden="true" />
-                <span>Unggah Foto JPG/PNG</span>
+                <span>Unggah Foto Kemasan</span>
                 <input
                   type="file"
-                  accept="image/png,image/jpeg"
+                  accept="image/*"
                   onChange={handleFileChange}
                   className="sr-only"
                 />
               </label>
 
-              <Button
-                variant="outline"
-                onClick={handleUseSamplePackaging}
+              <label
                 className={cn(
-                  'min-h-[44px] rounded-full border-slate-200 bg-white px-4 font-semibold text-ink',
+                  'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-ink transition-colors sm:text-sm',
                   theme.outlineHover,
                 )}
               >
                 <Camera className={cn('size-4', theme.pillText)} aria-hidden="true" />
-                <span>Uji dengan Contoh Kemasan</span>
-              </Button>
+                <span>Ambil Foto Kamera</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+              </label>
             </div>
 
-            <div className="max-h-[460px] min-h-[280px] overflow-auto rounded-2xl border border-slate-200/80 bg-mist p-3.5">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault()
+                if (!isDragging) setIsDragging(true)
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={cn(
+                'max-h-[460px] min-h-[280px] overflow-auto rounded-2xl border p-3.5 transition-colors',
+                isDragging
+                  ? 'border-brand-700 bg-brand-50/40'
+                  : 'border-slate-200/80 bg-mist',
+              )}
+            >
               {previewUrl ? (
                 <div
                   className="mx-auto flex items-center justify-center"
@@ -545,11 +771,11 @@ export function OcrScanPage() {
                     <Camera className="size-5" aria-hidden="true" />
                   </div>
                   <p className="font-heading text-sm font-bold text-ink">
-                    Belum ada foto kemasan dipilih
+                    Belum ada foto kemasan obat asli dipilih
                   </p>
                   <p className="max-w-xs text-xs leading-relaxed text-ink-muted">
-                    Unggah foto area cetak BATCH &amp; EXP atau klik tombol Contoh Kemasan untuk
-                    menguji ekstraksi Tesseract OCR.
+                    Tarik &amp; lepas foto ke area ini, unggah gambar, atau ambil langsung dengan
+                    kamera pada bagian No. Batch &amp; Tanggal Kedaluwarsa (EXP/ED).
                   </p>
                 </div>
               )}

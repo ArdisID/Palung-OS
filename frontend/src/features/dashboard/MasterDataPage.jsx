@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/card'
 import { FormField } from '@/components/ui/FormField'
 import { Modal } from '@/components/ui/Modal'
+import { PillSelect } from '@/components/ui/PillSelect'
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/StateView'
 import { ColdChainBadge, NppBlockedBadge } from '@/components/ui/StatusBadge'
 import { masterDataService, USE_MOCK, userManagementService } from '@/lib/serviceAdapter'
@@ -566,17 +567,17 @@ export function MasterDataPage() {
                     />
                   </div>
 
-                  <select
+                  <PillSelect
                     id="staff-role-filter"
                     aria-label="Filter role akun petugas"
                     value={staffRoleFilter}
                     onChange={(e) => setStaffRoleFilter(e.target.value)}
-                    className="min-h-[44px] rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-ink focus:border-indigo-500"
+                    className="focus:border-indigo-500"
                   >
                     <option value="all">Semua Role</option>
                     <option value="apoteker">Apoteker</option>
                     <option value="kurir">Kurir</option>
-                  </select>
+                  </PillSelect>
 
                   <Button
                     type="button"

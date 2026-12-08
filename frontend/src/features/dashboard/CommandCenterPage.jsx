@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { PillSelect } from '@/components/ui/PillSelect'
 import { DashboardSkeleton, EmptyState, ErrorState, LoadingState } from '@/components/ui/StateView'
 import { StockStatusBadge, WorkflowStatusBadge } from '@/components/ui/StatusBadge'
 import {
@@ -699,18 +700,17 @@ export function CommandCenterPage() {
                   className="min-h-[44px] w-full rounded-full border border-slate-200 bg-[#F6F7F9] pl-9 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-[#16324F] focus:bg-white sm:w-44"
                 />
               </div>
-              <select
+              <PillSelect
                 aria-label="Filter status fasilitas"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="min-h-[44px] rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-ink focus:border-[#16324F]"
               >
                 <option value="all">Semua Status</option>
                 <option value="kritis">Kritis</option>
                 <option value="waspada">Waspada</option>
                 <option value="aman">Aman</option>
                 <option value="surplus">Surplus</option>
-              </select>
+              </PillSelect>
             </div>
           </CardHeader>
 

@@ -22,8 +22,7 @@ import {
   useScroll,
 } from 'framer-motion'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { Link } from 'react-router-dom'
 import {
   Accordion,
   AccordionContent,
@@ -40,41 +39,40 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { authService, publicService, USE_MOCK } from '@/lib/serviceAdapter'
+import { publicService, USE_MOCK } from '@/lib/serviceAdapter'
 import { cn, daysToExpiry, STATUS_META } from '@/lib/utils'
 import { INITIAL_SEED } from '@/mock/seedData'
-import { useAuthStore } from '@/stores/useAuthStore'
 
-const QUICK_ACCESS_ROLES = [
+const SYSTEM_ROLES = [
   {
     id: 1,
     buttonLabel: 'Admin Dinkes',
-    accountName: 'dr. Hendra Wijaya, M.Kes',
-    scope: 'Command Center & Audit Wilayah',
+    roleTitle: 'Dinas Kesehatan Kab/Kota',
+    scope: 'Command Center, Audit Trail & Manajemen Akun',
     tag: 'Dinkes',
     Icon: Building2,
   },
   {
     id: 2,
-    buttonLabel: 'Apoteker (Defisit)',
-    accountName: 'Apt. Rina Marlina, S.Farm',
-    scope: 'Pkm. Tlogosari · Stok Kritis',
+    buttonLabel: 'Apoteker Penerima',
+    roleTitle: 'Apoteker Puskesmas',
+    scope: 'Pemantauan Stok Kritis & Permintaan Redistribusi',
     tag: 'Penerima',
     Icon: UserCheck,
   },
   {
     id: 3,
-    buttonLabel: 'Apoteker (Donor)',
-    accountName: 'Apt. Dimas Pratama, S.Farm',
-    scope: 'Pkm. Banyumanik · Surplus',
+    buttonLabel: 'Apoteker Donor',
+    roleTitle: 'Apoteker Puskesmas',
+    scope: 'Validasi Buffer 14 Hari & Persetujuan Donor',
     tag: 'Donor',
     Icon: PackageCheck,
   },
   {
     id: 4,
     buttonLabel: 'Kurir Logistik',
-    accountName: 'Budi Santoso',
-    scope: 'Manifest & Token 6-Digit',
+    roleTitle: 'Petugas Distribusi',
+    scope: 'Manifest Pengiriman & Verifikasi Token 6-Digit',
     tag: 'Kurir',
     Icon: Truck,
   },
@@ -119,16 +117,6 @@ const ADVANTAGES = [
   },
 ]
 
-function getDefaultRouteForRole(role) {
-  if (role === 'admin_dinkes') return '/dinkes/command-center'
-  if (role === 'apoteker') return '/apoteker/inventaris'
-  if (role === 'kurir') return '/kurir/tugas'
-  return '/login'
-}
-
-/**
- * Four-point geometric star mark matching the editorial Dribbble hero motif.
- */
 function FourPointStar({ className }) {
   return (
     <svg
@@ -182,7 +170,7 @@ function InteractiveDoiSparkline({ series, selectedIndex, onSelectIndex }) {
       viewBox={`0 0 ${width} ${height}`}
       className="h-20 w-full overflow-visible"
       role="img"
-      aria-label="Grafik kecukupan hari stok antar batch simulasi"
+      aria-label="Grafik kecukupan hari stok antar batch obat"
     >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
@@ -361,7 +349,6 @@ function LandingNavbar() {
   const [scrolled, setScrolled] = useState(false)
   const [activeNav, setActiveNav] = useState(null)
   const [hoveredNav, setHoveredNav] = useState(null)
-  const [demoHovered, setDemoHovered] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const headerRef = useRef(null)
@@ -413,9 +400,6 @@ function LandingNavbar() {
   const springTransition = shouldReduceMotion
     ? { duration: 0 }
     : { type: 'spring', stiffness: 420, damping: 32 }
-  const tweenTransition = shouldReduceMotion
-    ? { duration: 0 }
-    : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
   const mobileMenuTransition = shouldReduceMotion
     ? { duration: 0 }
     : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
@@ -567,58 +551,16 @@ function LandingNavbar() {
             <Link
               to="/login"
               className={cn(
-                'min-h-[44px] items-center justify-center rounded-full border border-white/20 bg-white/[0.08] px-3.5 text-xs font-medium text-white transition-colors hover:bg-white hover:text-ink sm:px-4 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime',
+                'group min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-lime px-4 text-xs font-semibold text-ink shadow-sm transition-colors hover:bg-lime-hover sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
                 mobileOpen ? 'hidden lg:inline-flex' : 'inline-flex',
               )}
             >
-              Masuk
-            </Link>
-
-            <a
-              href="#demo-akses"
-              aria-label="Akses Demo"
-              onClick={(event) => handleSectionScroll(event, 'demo-akses')}
-              onMouseEnter={() => setDemoHovered(true)}
-              onMouseLeave={() => setDemoHovered(false)}
-              onFocus={() => setDemoHovered(true)}
-              onBlur={() => setDemoHovered(false)}
-              className={cn(
-                'group min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-lime px-4 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-lime-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
-                mobileOpen ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex',
-              )}
-            >
-              <span className="relative inline-flex h-5 w-[86px] items-center justify-center overflow-hidden">
-                <motion.span
-                  initial={false}
-                  animate={{
-                    y: !shouldReduceMotion && demoHovered ? -22 : 0,
-                    opacity: !shouldReduceMotion && demoHovered ? 0 : 1,
-                  }}
-                  transition={tweenTransition}
-                  className="inline-block whitespace-nowrap"
-                >
-                  Akses Demo
-                </motion.span>
-                {!shouldReduceMotion && (
-                  <motion.span
-                    initial={false}
-                    aria-hidden="true"
-                    animate={{
-                      y: demoHovered ? 0 : 22,
-                      opacity: demoHovered ? 1 : 0,
-                    }}
-                    transition={tweenTransition}
-                    className="absolute inset-0 flex items-center justify-center whitespace-nowrap"
-                  >
-                    Uji 3 Role
-                  </motion.span>
-                )}
-              </span>
+              <span>Masuk Portal</span>
               <ArrowRight
                 className="size-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
-            </a>
+            </Link>
 
             <button
               ref={menuBtnRef}
@@ -717,22 +659,15 @@ function LandingNavbar() {
                   })}
                 </nav>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div>
                   <Link
                     to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/20 bg-white/[0.08] px-4 text-xs font-medium text-white transition-colors hover:bg-white hover:text-ink sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-lime px-4 text-xs font-semibold text-ink shadow-sm transition-colors hover:bg-lime-hover sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
-                    Masuk
-                  </Link>
-                  <a
-                    href="#demo-akses"
-                    onClick={(event) => handleSectionScroll(event, 'demo-akses')}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-lime px-4 text-xs font-semibold text-ink shadow-sm transition-colors hover:bg-lime-hover sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  >
-                    <span>Akses Demo</span>
+                    <span>Masuk Portal</span>
                     <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
-                  </a>
+                  </Link>
                 </div>
               </motion.div>
             </motion.div>
@@ -747,10 +682,6 @@ function LandingNavbar() {
 const SEED_METRICS = buildSeedMetrics()
 
 export function LandingPage() {
-  const setSession = useAuthStore((s) => s.setSession)
-  const navigate = useNavigate()
-  const [submitting, setSubmitting] = useState(false)
-
   const [selectedNodeId, setSelectedNodeId] = useState(2)
   const [selectedChartIdx, setSelectedChartIdx] = useState(0)
 
@@ -777,20 +708,6 @@ export function LandingPage() {
   const selectedNode =
     metrics.facilityTelemetry.find((f) => f.id === selectedNodeId) ||
     metrics.facilityTelemetry[0]
-
-  async function handleDemoLogin(userId) {
-    setSubmitting(true)
-    try {
-      const session = await authService.loginDemo(userId)
-      setSession(session)
-      toast.success(`Sesi simulasi aktif: ${session.user.name}`)
-      navigate(getDefaultRouteForRole(session.user.role), { replace: true })
-    } catch (err) {
-      toast.error(err.message || 'Gagal memuat akun simulasi.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -825,7 +742,8 @@ export function LandingPage() {
 
                 <p className="max-w-[440px] text-[15px] font-normal leading-relaxed text-ink/80 sm:text-base">
                   Dinas Kesehatan dan Apoteker mencegah kekosongan obat serta pemborosan kedaluwarsa
-                  di {metrics.puskesmasCount} Puskesmas simulasi melalui transfer horizontal terukur.
+                  di {metrics.puskesmasCount} Puskesmas {USE_MOCK ? 'simulasi' : 'terhubung'} melalui
+                  transfer horizontal terukur.
                 </p>
 
                 <div className="flex flex-col items-start gap-3 pt-1">
@@ -835,10 +753,10 @@ export function LandingPage() {
                     asChild
                     className="rounded-full px-7 text-sm font-medium"
                   >
-                    <a href="#demo-akses">
-                      <span>Uji Demo 3 Role</span>
+                    <Link to="/login">
+                      <span>Masuk ke Portal</span>
                       <ArrowRight className="size-4" aria-hidden="true" />
-                    </a>
+                    </Link>
                   </Button>
 
                   <a
@@ -857,7 +775,7 @@ export function LandingPage() {
                 <div className="rounded-[24px] border border-white/10 bg-ink p-4 text-white shadow-float-dark sm:p-5 lg:-mt-4 lg:ml-auto lg:w-[88%] lg:rotate-[2.5deg]">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-lime">
-                      Feed Transaksi Simulasi
+                      {USE_MOCK ? 'Feed Transaksi Simulasi' : 'Feed Transaksi Aktif'}
                     </span>
                     <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white">
                       {metrics.activeFeed.length} aktif
@@ -1024,35 +942,36 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* 3. Single Unified Demo Quick-Akses 3 Role Strip */}
-        <section id="demo-akses" className="scroll-mt-20 mx-auto max-w-6xl px-4 pt-9 sm:px-6 sm:pt-12">
+        {/* 3. Role Access Overview Strip (Redirects to Normal Login) */}
+        <section id="peran-sistem" className="scroll-mt-20 mx-auto max-w-6xl px-4 pt-9 sm:px-6 sm:pt-12">
           <Card className="rounded-[24px] border-slate-200/70 bg-mist shadow-none">
             <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-3.5">
               <div>
                 <CardTitle className="font-heading text-lg font-semibold tracking-[-0.015em] text-ink">
-                  Demo Quick-Akses 3 Role
+                  Akses Terotorisasi 3 Peran
                 </CardTitle>
                 <CardDescription className="text-xs text-ink-muted">
-                  Pilih peran juri untuk masuk langsung ke ruang kerja dengan dataset simulasi lokal.
+                  Setiap peran masuk melalui autentikasi akun resmi sesuai otoritas fasilitas masing-masing.
                 </CardDescription>
               </div>
-              <Badge variant="outline" className="rounded-full px-3 py-0.5 font-medium">
-                Data Simulasi
-              </Badge>
+              <Button variant="ink" size="sm" asChild className="rounded-full px-4 text-xs font-semibold">
+                <Link to="/login">
+                  <span>Masuk ke Portal</span>
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </Button>
             </CardHeader>
 
             <CardContent>
               <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-                {QUICK_ACCESS_ROLES.map((role) => {
+                {SYSTEM_ROLES.map((role) => {
                   const Icon = role.Icon
                   return (
-                    <button
+                    <Link
                       key={role.id}
-                      type="button"
-                      disabled={submitting}
-                      onClick={() => handleDemoLogin(role.id)}
-                      aria-label={role.buttonLabel}
-                      className="group flex min-h-[78px] flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 text-left transition-colors duration-150 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-60"
+                      to="/login"
+                      aria-label={`Masuk sebagai ${role.buttonLabel}`}
+                      className="group flex min-h-[78px] flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 text-left transition-colors duration-150 hover:border-ink hover:bg-ink hover:text-white"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-2 font-heading text-sm font-semibold tracking-tight">
@@ -1068,13 +987,13 @@ export function LandingPage() {
                       </div>
                       <div className="mt-2.5 flex flex-col gap-0.5">
                         <div className="truncate text-xs font-medium text-ink group-hover:text-white">
-                          {role.accountName}
+                          {role.roleTitle}
                         </div>
                         <div className="truncate text-[11px] text-ink-muted group-hover:text-slate-300">
                           {role.scope}
                         </div>
                       </div>
-                    </button>
+                    </Link>
                   )
                 })}
               </div>
@@ -1117,12 +1036,13 @@ export function LandingPage() {
                 <Button
                   variant="lime"
                   size="lg"
-                  disabled={submitting}
-                  onClick={() => handleDemoLogin(1)}
+                  asChild
                   className="mt-1 rounded-full px-6 text-sm font-medium"
                 >
-                  <span>Masuk Command Center</span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
+                  <Link to="/login">
+                    <span>Masuk Command Center</span>
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
                 </Button>
               </div>
 
@@ -1133,7 +1053,7 @@ export function LandingPage() {
                       Indikator Kepatuhan Real-Time
                     </CardTitle>
                     <Badge variant="secondary" className="rounded-full font-medium">
-                      Data Simulasi
+                      {USE_MOCK ? 'Data Simulasi' : 'Live API'}
                     </Badge>
                   </CardHeader>
 
@@ -1400,13 +1320,13 @@ export function LandingPage() {
                 </AccordionItem>
                 <AccordionItem value="env-switch">
                   <AccordionTrigger>
-                    3. Bagaimana cara beralih dari mode simulasi lokal ke API Laravel Sanctum?
+                    3. Bagaimana arsitektur integrasi API Laravel Sanctum pada sistem ini?
                   </AccordionTrigger>
                   <AccordionContent>
-                    Ubah <code className="font-mono text-xs">VITE_USE_MOCK=false</code> dan arahkan{' '}
+                    Frontend terhubung langsung ke backend Laravel melalui{' '}
                     <code className="font-mono text-xs">VITE_API_URL</code> pada berkas{' '}
-                    <code className="font-mono text-xs">.env</code>. Seluruh layer halaman memanggil
-                    kontrak seragam melalui{' '}
+                    <code className="font-mono text-xs">.env</code> dengan autentikasi token Sanctum
+                    dan kontrak terstandar di{' '}
                     <code className="font-mono text-xs">serviceAdapter.js</code>.
                   </AccordionContent>
                 </AccordionItem>
@@ -1422,8 +1342,8 @@ export function LandingPage() {
           <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 md:flex-row md:items-center">
             <BrandMark subtitle="Tata Kelola Obat Publik" tone="dark" />
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-300">
-              <a href="#demo-akses" className="inline-flex min-h-[44px] items-center hover:text-lime">
-                Akses Demo
+              <a href="#peran-sistem" className="inline-flex min-h-[44px] items-center hover:text-lime">
+                Peran Sistem
               </a>
               <a href="#keunggulan" className="inline-flex min-h-[44px] items-center hover:text-lime">
                 Keunggulan
@@ -1445,7 +1365,8 @@ export function LandingPage() {
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
             <div>
-              PALUNG-OS &middot; Web Application Competition TECHCOMFEST 2027 [DATA SIMULASI]
+              PALUNG-OS &middot; Web Application Competition TECHCOMFEST 2027
+              {USE_MOCK ? ' [DATA SIMULASI]' : ''}
             </div>
             <div className="text-slate-300">
               Sub-Tema 1: Smart Governance &amp; Public Service (SDG 16)

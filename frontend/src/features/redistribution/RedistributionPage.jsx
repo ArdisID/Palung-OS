@@ -35,6 +35,7 @@ import {
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Drawer, Modal } from '@/components/ui/Modal'
+import { PillSelect } from '@/components/ui/PillSelect'
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/StateView'
 import {
   ColdChainBadge,
@@ -598,19 +599,16 @@ export function RedistributionPage() {
             <label htmlFor="mcds-chart-filter" className="sr-only">
               Filter kategori grafik MCDS
             </label>
-            <select
+            <PillSelect
               id="mcds-chart-filter"
               value={chartCategory}
               onChange={(e) => setChartCategory(e.target.value)}
-              className={cn(
-                'min-h-[44px] rounded-full border border-slate-200 bg-mist px-4 py-2 text-xs font-semibold text-ink',
-                theme.inputFocus,
-              )}
+              className={cn('bg-mist py-2', theme.inputFocus)}
             >
               <option value="all">Semua Kandidat</option>
               <option value="critical">Prioritas Kritis (DOI &le; 7 hr)</option>
               <option value="cold_chain">Cold Chain 2-8C</option>
-            </select>
+            </PillSelect>
           </CardHeader>
           <CardContent>
             {scoreChartData.length === 0 ? (
@@ -832,25 +830,23 @@ export function RedistributionPage() {
                 />
               </div>
               {activeTab === 'recommendations' && (
-                <div className="relative">
-                  <ArrowUpDown
-                    className="pointer-events-none absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-muted"
-                    aria-hidden="true"
-                  />
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    aria-label="Urutkan rekomendasi donor"
-                    className={cn(
-                      'min-h-[44px] w-full rounded-full border border-slate-200 bg-white pl-9 pr-4 text-xs font-semibold text-ink sm:w-auto sm:text-sm',
-                      theme.inputFocus,
-                    )}
-                  >
-                    <option value="score">Urutkan: Skor Tertinggi</option>
-                    <option value="distance">Urutkan: Jarak Terdekat</option>
-                    <option value="doi">Urutkan: DOI Terkritis</option>
-                  </select>
-                </div>
+                <PillSelect
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Urutkan rekomendasi donor"
+                  wrapperClassName="w-full sm:w-auto"
+                  startAdornment={
+                    <ArrowUpDown
+                      className="pointer-events-none absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-muted"
+                      aria-hidden="true"
+                    />
+                  }
+                  className={cn('sm:text-sm', theme.inputFocus)}
+                >
+                  <option value="score">Urutkan: Skor Tertinggi</option>
+                  <option value="distance">Urutkan: Jarak Terdekat</option>
+                  <option value="doi">Urutkan: DOI Terkritis</option>
+                </PillSelect>
               )}
             </div>
           </div>

@@ -17,6 +17,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Modal } from '@/components/ui/Modal'
+import { PillSelect } from '@/components/ui/PillSelect'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/StateView'
 import { auditService, USE_MOCK } from '@/lib/serviceAdapter'
@@ -44,7 +45,23 @@ const ENTITY_TEXT = {
   redistribution_requests: 'Redistribusi',
   deliveries: 'Pengiriman',
   inventory_batches: 'Inventaris Batch',
+  medicine_batches: 'Batch Obat',
   users: 'Akun Petugas',
+}
+
+const ACTION_TEXT = {
+  REDISTRIBUTION_REQUESTED: 'Pengajuan Redistribusi',
+  REDISTRIBUTION_APPROVED: 'Redistribusi Disetujui',
+  REDISTRIBUTION_REJECTED: 'Redistribusi Ditolak',
+  REDISTRIBUTION_CANCELLED: 'Redistribusi Dibatalkan',
+  DELIVERY_PICKED_UP: 'Pengiriman Diambil Kurir',
+  DELIVERY_COMPLETED: 'Pengiriman Selesai',
+  BATCH_OCR_VERIFIED_CREATED: 'Input Batch via OCR',
+  BATCH_MANUAL_CREATED: 'Input Batch Manual',
+  USER_CREATED: 'Akun Petugas Dibuat',
+  USER_REACTIVATED: 'Akun Petugas Diaktifkan',
+  USER_DEACTIVATED: 'Akun Petugas Dinonaktifkan',
+  PROFILE_UPDATED: 'Profil Diperbarui',
 }
 
 function formatRoleLabel(role) {
@@ -53,6 +70,17 @@ function formatRoleLabel(role) {
 
 function formatEntityLabel(entityType) {
   return ENTITY_TEXT[entityType] || entityType
+}
+
+function formatActionLabel(action) {
+  if (!action) return '-'
+  if (ACTION_TEXT[action]) return ACTION_TEXT[action]
+  return action
+    .toLowerCase()
+    .split('_')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
 }
 
 function escapeCsvCell(value) {
@@ -67,7 +95,7 @@ function escapeCsvCell(value) {
 function buildAuditSummary(log) {
   const actor = `${log.actor_name} (${formatRoleLabel(log.actor_role)})`
   const entity = `${formatEntityLabel(log.entity_type)} ${log.entity_id}`
-  return `${log.action} pada ${entity} oleh ${actor}`
+  return `${formatActionLabel(log.action)} pada ${entity} oleh ${actor}`
 }
 
 const features = tableFeatures({
@@ -140,10 +168,11 @@ export function AuditLogsPage() {
         ),
       },
       {
-        accessorKey: 'action',
+        id: 'action',
+        accessorFn: (row) => formatActionLabel(row.action),
         header: 'Aksi Tercatat',
         cell: (info) => (
-          <span className="inline-block rounded-full border border-slate-200 bg-mist px-2.5 py-0.5 font-mono text-xs font-semibold text-ink">
+          <span className="inline-block rounded-full border border-slate-200 bg-mist px-3 py-1 text-xs font-semibold text-ink">
             {info.getValue()}
           </span>
         ),
@@ -331,18 +360,17 @@ export function AuditLogsPage() {
               />
             </div>
 
-            <select
+            <PillSelect
               id="audit-role"
               aria-label="Filter Role Aktor"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="min-h-[44px] rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-ink focus:border-[#16324F]"
             >
               <option value="all">Semua Role</option>
               <option value="admin_dinkes">Admin Dinkes</option>
               <option value="apoteker">Apoteker</option>
               <option value="kurir">Kurir</option>
-            </select>
+            </PillSelect>
 
             <Button
               type="button"
@@ -380,8 +408,8 @@ export function AuditLogsPage() {
                     className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ink">
-                        {log.action}
+                      <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+                        {formatActionLabel(log.action)}
                       </span>
                       <span className="font-mono text-[11px] text-ink-muted">
                         {formatDateTimeID(log.created_at)}
@@ -484,7 +512,7 @@ export function AuditLogsPage() {
         onOpenChange={(open) => {
           if (!open) setSelectedLog(null)
         }}
-        title={selectedLog ? `Detail Audit: ${selectedLog.action}` : ''}
+        title={selectedLog ? `Detail Audit: ${formatActionLabel(selectedLog.action)}` : ''}
         description={
           selectedLog
             ? `Referensi ${selectedLog.entity_id} (${formatEntityLabel(selectedLog.entity_type)}) oleh ${selectedLog.actor_name}`

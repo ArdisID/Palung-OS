@@ -2,9 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   AlertTriangle,
-  ArrowLeftRight,
   Bell,
-  Check,
   RotateCcw,
   Search,
   WifiOff,
@@ -26,9 +24,7 @@ import {
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { ROLE_NAVIGATION } from '@/layouts/navigationConfig'
 import { getApotekerTheme } from '@/lib/apotekerTheme'
-import { QUICK_SWITCH_ROLES } from '@/lib/avatarThemes'
 import {
-  authService,
   dashboardService,
   inventoryService,
   resetSimulationDb,
@@ -141,9 +137,6 @@ function HeaderActionCluster({
   quickQuery,
   setQuickQuery,
   handleHeaderSearch,
-  switcherOpen,
-  setSwitcherOpen,
-  handleQuickSwitch,
   handleResetSim,
   alertsOpen,
   setAlertsOpen,
@@ -203,84 +196,6 @@ function HeaderActionCluster({
           </form>
         </PopoverContent>
       </Popover>
-
-      {USE_MOCK && (
-        <Popover open={switcherOpen} onOpenChange={setSwitcherOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              aria-label="Quick Switcher Role Simulasi"
-              aria-expanded={switcherOpen}
-              className={cn(
-                'inline-flex size-11 max-w-[92px] items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors sm:w-auto sm:px-3 sm:py-1.5 lg:size-11 lg:px-0 xl:w-auto xl:px-3',
-                shell.switcherBtn,
-              )}
-            >
-              <ArrowLeftRight className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden truncate sm:inline lg:hidden xl:inline">Role</span>
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            align="end"
-            className="w-72 max-w-[calc(100vw-1.5rem)] rounded-3xl border-slate-200/90 bg-white p-4 shadow-float-lg"
-          >
-            <div className="flex flex-col gap-2.5">
-              <div className="flex items-center justify-between">
-                <span className="font-heading text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Quick Switcher Role
-                </span>
-                <span className="rounded-full border border-slate-200 bg-[#F6F7F9] px-2 py-0.5 font-mono text-[10px] font-bold text-slate-700">
-                  SIMULASI
-                </span>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                {QUICK_SWITCH_ROLES.map((item) => {
-                  const isCurrent = user?.id === item.id
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setSwitcherOpen(false)
-                        handleQuickSwitch(item.id, item.home)
-                      }}
-                      className={cn(
-                        'flex min-h-[44px] items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left text-xs font-semibold transition-colors',
-                        isCurrent
-                          ? shell.switcherItemActive
-                          : 'border-slate-200/80 bg-[#F6F7F9]/70 text-ink hover:bg-white',
-                      )}
-                    >
-                      <span className="truncate">{item.label}</span>
-                      {isCurrent && (
-                        <Check
-                          className={cn('size-3.5 shrink-0', shell.switcherCheck)}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSwitcherOpen(false)
-                  handleResetSim()
-                }}
-                className={cn(
-                  'min-h-[44px] w-full rounded-full border-slate-200 bg-white px-4 text-xs font-semibold text-ink md:hidden',
-                  shell.iconHover,
-                )}
-              >
-                <RotateCcw aria-hidden="true" />
-                <span>Reset Simulasi</span>
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
-      )}
 
       {USE_MOCK && (
         <Tooltip>
@@ -381,11 +296,9 @@ function buildShellTheme(user, facility) {
 export function DashboardShell() {
   const user = useAuthStore((s) => s.user)
   const facility = useAuthStore((s) => s.facility)
-  const setSession = useAuthStore((s) => s.setSession)
 
   const [quickQuery, setQuickQuery] = useState('')
   const [alertsOpen, setAlertsOpen] = useState(false)
-  const [switcherOpen, setSwitcherOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
 
   const isOnline = useOnlineStatus()
@@ -436,17 +349,6 @@ export function DashboardShell() {
     toast.success('Data simulasi lokal dikembalikan ke kondisi awal.')
   }
 
-  async function handleQuickSwitch(roleId, homePath) {
-    try {
-      const session = await authService.loginDemo(roleId)
-      setSession(session)
-      toast.success(`Beralih ke ${session.user.name}`)
-      navigate(homePath, { replace: true })
-    } catch (err) {
-      toast.error(err.message || 'Gagal mengganti role.')
-    }
-  }
-
   function navigateFromSearch(rawQuery) {
     const q = rawQuery.trim()
     if (!q) return
@@ -472,9 +374,6 @@ export function DashboardShell() {
     quickQuery,
     setQuickQuery,
     handleHeaderSearch,
-    switcherOpen,
-    setSwitcherOpen,
-    handleQuickSwitch,
     handleResetSim,
     alertsOpen,
     setAlertsOpen,

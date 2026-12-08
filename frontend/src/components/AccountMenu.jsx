@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeftRight,
   Camera,
   Check,
   ChevronDown,
@@ -26,7 +25,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator'
 import { UserAvatar } from '@/components/ui/UserAvatar'
 import { ROLE_LABELS } from '@/layouts/navigationConfig'
-import { AVATAR_THEMES, QUICK_SWITCH_ROLES } from '@/lib/avatarThemes'
+import { AVATAR_THEMES } from '@/lib/avatarThemes'
 import { authService, resetSimulationDb, USE_MOCK } from '@/lib/serviceAdapter'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -96,7 +95,6 @@ function resizeAvatarToDataUrl(file) {
 export function AccountMenu() {
   const user = useAuthStore((s) => s.user)
   const facility = useAuthStore((s) => s.facility)
-  const setSession = useAuthStore((s) => s.setSession)
   const updateUser = useAuthStore((s) => s.updateUser)
   const clearSession = useAuthStore((s) => s.clearSession)
 
@@ -186,18 +184,6 @@ export function AccountMenu() {
     }
   }
 
-  async function handleQuickSwitch(roleId, homePath) {
-    try {
-      const session = await authService.loginDemo(roleId)
-      setSession(session)
-      setMenuOpen(false)
-      toast.success(`Beralih ke ${session.user.name}`)
-      navigate(homePath, { replace: true })
-    } catch (err) {
-      toast.error(err.message || 'Gagal mengganti role.')
-    }
-  }
-
   function handleResetSim() {
     resetSimulationDb()
     queryClient.invalidateQueries()
@@ -205,9 +191,11 @@ export function AccountMenu() {
     toast.success('Data simulasi lokal dikembalikan ke kondisi awal.')
   }
 
-  function handleLogout() {
+  async function handleLogout() {
     setMenuOpen(false)
+    await authService.logout()
     clearSession()
+    queryClient.clear()
     navigate('/login', { replace: true })
   }
 
@@ -304,33 +292,6 @@ export function AccountMenu() {
             {USE_MOCK && (
               <>
                 <Separator className="bg-slate-100" />
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between px-1 font-mono text-[10px] font-bold tracking-wider text-ink-muted">
-                    <span>QUICK SWITCHER ROLE</span>
-                    <ArrowLeftRight className="size-3 text-ink-muted" aria-hidden="true" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {QUICK_SWITCH_ROLES.map((item) => {
-                      const isCurrent = user?.id === item.id
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => handleQuickSwitch(item.id, item.home)}
-                          className={cn(
-                            'min-h-[44px] truncate rounded-xl px-2.5 py-1 text-left text-[11px] font-semibold transition-colors',
-                            isCurrent
-                              ? 'bg-ink text-white shadow-sm'
-                              : 'border border-slate-200 bg-white text-ink hover:bg-mist',
-                          )}
-                        >
-                          {item.label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
                 <Button
                   variant="outline"
                   onClick={handleResetSim}

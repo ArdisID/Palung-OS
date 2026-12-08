@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion } from 'framer-motion'
 import { History, RotateCcw, Truck, WifiOff } from 'lucide-react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AccountMenu } from '@/components/AccountMenu'
 import { BrandMark } from '@/components/ui/BrandMark'
@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/Button'
 import { FloatingMobileDock } from '@/components/ui/FloatingMobileDock'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import {
-  authService,
   courierService,
   resetSimulationDb,
   USE_MOCK,
@@ -95,11 +94,9 @@ function CourierNavBar({
 
 export function KurirLayout() {
   const user = useAuthStore((s) => s.user)
-  const setSession = useAuthStore((s) => s.setSession)
   const isOnline = useOnlineStatus()
   const shouldReduceMotion = useReducedMotion()
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
   const location = useLocation()
 
   const deliveriesQuery = useQuery({
@@ -118,13 +115,6 @@ export function KurirLayout() {
     resetSimulationDb()
     queryClient.invalidateQueries()
     toast.success('Data simulasi kurir direset.')
-  }
-
-  async function handleSwitchToDinkes() {
-    const session = await authService.loginDemo(1)
-    setSession(session)
-    toast.success(`Beralih ke ${session.user.name}`)
-    navigate('/dinkes/command-center', { replace: true })
   }
 
   return (
@@ -166,26 +156,16 @@ export function KurirLayout() {
 
           <div className="flex shrink-0 items-center gap-2">
             {USE_MOCK && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleSwitchToDinkes}
-                  className="hidden min-h-[44px] rounded-full px-3.5 text-ink lg:inline-flex"
-                >
-                  Ke Dinkes
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleResetSim}
-                  aria-label="Reset data simulasi"
-                  className="hidden min-h-[44px] rounded-full border-slate-300 px-3.5 text-ink hover:bg-mist md:inline-flex"
-                >
-                  <RotateCcw aria-hidden="true" />
-                  <span>Reset</span>
-                </Button>
-              </>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleResetSim}
+                aria-label="Reset data simulasi"
+                className="hidden min-h-[44px] rounded-full border-slate-300 px-3.5 text-ink hover:bg-mist md:inline-flex"
+              >
+                <RotateCcw aria-hidden="true" />
+                <span>Reset</span>
+              </Button>
             )}
 
             <AccountMenu />

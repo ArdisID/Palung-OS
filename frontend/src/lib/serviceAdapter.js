@@ -8,7 +8,7 @@ import {
 } from '@/lib/utils'
 import { INITIAL_SEED } from '@/mock/seedData'
 
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const SIM_DB_KEY = 'palung-sim-db-v1'
 
 function cloneSeed() {
@@ -131,7 +131,8 @@ export const authService = {
         'Akun petugas ini telah dinonaktifkan oleh Admin Dinkes. Hubungi Dinas Kesehatan untuk aktivasi ulang.',
       )
     }
-    if (user.temp_password && password !== user.temp_password) {
+    const expectedPassword = user.temp_password || 'palung2027'
+    if (password !== expectedPassword) {
       throw new Error('Kata sandi tidak sesuai dengan kredensial akun.')
     }
     const facility = db.facilities.find((f) => f.id === user.facility_id) || null
@@ -142,36 +143,13 @@ export const authService = {
     }
   },
 
-  async loginDemo(userId) {
+  async logout() {
     if (!USE_MOCK) {
-      const demoEmailById = {
-        1: 'dinkes@palung.local',
-        2: 'apoteker.tlogosari@palung.local',
-        3: 'apoteker.banyumanik@palung.local',
-        4: 'kurir@palung.local',
+      try {
+        await api.post('/auth/logout')
+      } catch {
+        // Abaikan error jika sesi sudah kedaluwarsa di server.
       }
-      const email = demoEmailById[userId]
-      if (!email) {
-        throw new Error('Akun demo tidak ditemukan.')
-      }
-      const { data } = await api.post('/auth/login', {
-        email,
-        password: 'palung2027',
-      })
-      return data
-    }
-    await waitMock(100)
-    const db = loadSimDb()
-    const user = db.users.find((u) => u.id === userId)
-    if (!user) throw new Error('Akun simulasi tidak ditemukan.')
-    if (user.is_active === false) {
-      throw new Error('Akun petugas ini sedang dinonaktifkan oleh Admin Dinkes.')
-    }
-    const facility = db.facilities.find((f) => f.id === user.facility_id) || null
-    return {
-      token: `sim-sanctum-token-${user.id}-${Date.now()}`,
-      user: sanitizeUser(user),
-      facility,
     }
   },
 

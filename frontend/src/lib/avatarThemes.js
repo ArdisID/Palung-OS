@@ -37,13 +37,6 @@ export const AVATAR_THEMES = [
   },
 ]
 
-export const QUICK_SWITCH_ROLES = [
-  { id: 1, label: 'Admin Dinkes', home: '/dinkes/command-center' },
-  { id: 2, label: 'Apoteker (Defisit)', home: '/apoteker/inventaris' },
-  { id: 3, label: 'Apoteker (Surplus)', home: '/apoteker/inventaris' },
-  { id: 4, label: 'Kurir Logistik', home: '/kurir/tugas' },
-]
-
 export function getInitials(name = '') {
   const cleaned = name
     .replace(/^(dr\.|Apt\.)\s*/i, '')

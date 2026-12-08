@@ -27,6 +27,14 @@ export const useAuthStore = create(
     }),
     {
       name: 'palung-auth-storage',
+      onRehydrateStorage: () => (state) => {
+        if (
+          import.meta.env.VITE_USE_MOCK !== 'true' &&
+          state?.token?.startsWith('sim-sanctum-token-')
+        ) {
+          state.clearSession()
+        }
+      },
     },
   ),
 )
