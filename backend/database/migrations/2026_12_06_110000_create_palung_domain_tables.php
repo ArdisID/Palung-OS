@@ -60,7 +60,7 @@ return new class extends Migration
             $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampsTz();
 
-            $table->index(['donor_facility_id', 'receiver_facility_id']);
+            $table->index(['donor_facility_id', 'receiver_facility_id'], 'idx_redist_donor_receiver');
             $table->index('status');
         });
 
