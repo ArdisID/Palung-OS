@@ -9,6 +9,11 @@ use App\Http\Controllers\Api\MasterDataController;
 use App\Http\Controllers\Api\RedistributionController;
 use App\Http\Controllers\Api\UserManagementController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\File;
+
+Route::get('/{any}', function () {
+    return File::get(public_path('app.html'));
+})->where('any', '^(?!api|sanctum|storage).*$');
 
 // Public endpoints (Closed Provisioning: no /auth/register)
 Route::post('/auth/login', [AuthController::class, 'login']);
