@@ -10,6 +10,40 @@ Aplikasi manajemen dan orkestrasi redistribusi horizontal stok obat antar-Puskes
 - **Subtema:** Smart Governance & Public Service
 - **Dukungan SDGs:** **SDG 16** (Tata Kelola Publik Transparan & Akuntabel) dan **SDG 3** (Ketahanan Akses Obat Esensial di Layanan Kesehatan Primer)
 
+<p align="center">
+  <img src="docs/screenshots/hero-mockup.png" alt="Preview PALUNG-OS di Layar Laptop dan Smartphone" width="100%" />
+</p>
+
+---
+
+## Pratinjau Antarmuka (Desktop & Mobile)
+
+Seluruh antarmuka dibangun dalam **100% Light Mode** dengan target sentuh minimal `44x44 px`, `0` horizontal overflow di mobile (`375px`) hingga desktop (`1536px`), serta kontras teks **WCAG AA**.
+
+### 1. Portal Masuk (Akses Tertutup Tanpa Sign-Up)
+
+| Tampilan Laptop (Desktop `1280px`) | Tampilan HP (Mobile `375px`) |
+| :---: | :---: |
+| <img src="docs/screenshots/login-desktop.png" alt="Halaman Login PALUNG-OS Desktop" width="640" /> | <img src="docs/screenshots/login-mobile.png" alt="Halaman Login PALUNG-OS Mobile" width="210" /> |
+
+### 2. Admin Dinas Kesehatan (Command Center & Pengawasan Wilayah)
+
+| Tampilan Laptop (Desktop `1280px`) | Tampilan HP (Mobile `375px`) |
+| :---: | :---: |
+| <img src="docs/screenshots/dinkes-desktop.png" alt="Command Center Admin Dinkes Desktop" width="640" /> | <img src="docs/screenshots/dinkes-mobile.png" alt="Command Center Admin Dinkes Mobile" width="210" /> |
+
+### 3. Apoteker Puskesmas (Inventaris Batch & Floating Mobile Dock)
+
+| Tampilan Laptop (Desktop `1280px`) | Tampilan HP (Mobile `375px`) |
+| :---: | :---: |
+| <img src="docs/screenshots/apoteker-desktop.png" alt="Inventaris Apoteker Desktop" width="640" /> | <img src="docs/screenshots/apoteker-mobile.png" alt="Inventaris Apoteker Mobile" width="210" /> |
+
+### 4. Kurir Logistik (Tugas Pengantaran & Handover Token 6-Digit)
+
+| Tampilan Laptop (Desktop `1280px`) | Tampilan HP (Mobile `375px`) |
+| :---: | :---: |
+| <img src="docs/screenshots/kurir-desktop.png" alt="Portal Kurir Logistik Desktop" width="640" /> | <img src="docs/screenshots/kurir-mobile.png" alt="Portal Kurir Logistik Mobile" width="210" /> |
+
 ---
 
 ## Struktur Monorepo
@@ -20,17 +54,22 @@ Palung-OS/
 │   ├── public/
 │   ├── src/
 │   │   ├── assets/         # Identitas visual PALUNG-OS & ilustrasi halaman masuk
-│   │   ├── components/     # Komponen UI Radix/shadcn, AccountMenu, StatusBadge, StateView
+│   │   ├── components/     # Komponen UI Radix/shadcn, AccountMenu, FloatingMobileDock, StatusBadge, StateView
 │   │   ├── features/       # Halaman Landing, Login, Dashboard Dinkes, Inventaris & OCR, Redistribusi, Kurir
 │   │   ├── layouts/        # DashboardShell (Admin Dinkes & Apoteker) dan KurirLayout
-│   │   ├── lib/            # Axios client, algoritma MCDS, kalkulasi DOI/Haversine, serviceAdapter
+│   │   ├── lib/            # Axios client, algoritma MCDS, apotekerTheme, kalkulasi DOI/Haversine, serviceAdapter
 │   │   ├── mock/           # Seed data simulasi lokal (4 akun, 5 unit, 6 SKU, 15 batch)
 │   │   ├── routes/         # Konfigurasi routing & RBAC RoleGuard
 │   │   └── stores/         # Zustand session & auth store
 │   ├── .env.example
 │   └── package.json
-├── backend/                # Panduan integrasi API & skema PostgreSQL Laravel 11 + Sanctum
-│   └── README.md
+├── backend/                # REST API Laravel 11 + Laravel Sanctum + PostgreSQL + DatabaseSeeder
+│   ├── app/                # Controllers Api (Auth, Dashboard, Inventory, Redistribution, Courier, Audit, UserManagement) & McdsService
+│   ├── database/           # Migrasi 8 tabel inti & DatabaseSeeder (4 akun demo)
+│   ├── routes/             # Endpoint REST API & route SPA web
+│   └── README.md           # Dokumentasi kontrak API & skema database
+├── docs/
+│   └── screenshots/        # Hero mockup Laptop + HP & galeri preview Desktop/Mobile
 ├── .gitignore              # Perlindungan monorepo Node/Vite & Laravel
 └── README.md               # Dokumentasi utama repositori (file ini)
 ```
@@ -65,7 +104,7 @@ npm run build
 
 ### 2. Backend (`backend/`)
 
-Spesifikasi lengkap 8 tabel PostgreSQL dan 20 endpoint REST API tersedia pada [backend/README.md](backend/README.md). Saat codebase Laravel 11 terpasang di folder `backend/`:
+Backend Laravel 11 REST API beserta migrasi PostgreSQL dan seeder demo tersedia pada folder `backend/` (kontrak endpoint lengkap juga terdokumentasi di [backend/README.md](backend/README.md)):
 
 ```bash
 cd backend
