@@ -7,6 +7,8 @@ use App\Models\MedicineBatch;
 use App\Models\RedistributionRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class PalungApiTest extends TestCase
@@ -33,7 +35,14 @@ class PalungApiTest extends TestCase
             'password' => 'wrongpass',
         ])->assertStatus(422);
 
-        // Valid login
+        // Valid login (Admin Dinkes)
+        $this->postJson('/api/auth/login', [
+            'email' => 'dinkes@palung.local',
+            'password' => 'palung2027',
+        ])->assertOk()
+            ->assertJsonStructure(['token', 'user', 'facility']);
+
+        // Valid login (Apoteker)
         $res = $this->postJson('/api/auth/login', [
             'email' => 'apoteker.tlogosari@palung.local',
             'password' => 'palung2027',
@@ -273,5 +282,28 @@ class PalungApiTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('is_active', true);
+    }
+
+    public function test_reset_demo_passwords_command_repairs_corrupted_password(): void
+    {
+        DB::table('users')
+            ->where('email', 'dinkes@palung.local')
+            ->update([
+                'password' => Hash::make('wrong-password'),
+                'is_active' => false,
+            ]);
+
+        $this->postJson('/api/auth/login', [
+            'email' => 'dinkes@palung.local',
+            'password' => 'palung2027',
+        ])->assertStatus(422);
+
+        $this->artisan('palung:reset-demo-passwords')->assertSuccessful();
+
+        $this->postJson('/api/auth/login', [
+            'email' => 'dinkes@palung.local',
+            'password' => 'palung2027',
+        ])->assertOk()
+            ->assertJsonStructure(['token', 'user', 'facility']);
     }
 }

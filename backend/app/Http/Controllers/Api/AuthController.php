@@ -32,6 +32,12 @@ class AuthController extends Controller
                 'email' => $email,
                 'user_found' => (bool) $user,
                 'password_length' => strlen($validated['password']),
+                'hash_valid_format' => $user
+                    ? (str_starts_with((string) $user->password, '$2y$')
+                        || str_starts_with((string) $user->password, '$2b$')
+                        || str_starts_with((string) $user->password, '$argon2'))
+                    : false,
+                'hash_length' => $user ? strlen((string) $user->password) : 0,
             ]);
 
             return response()->json([
