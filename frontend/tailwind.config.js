@@ -90,8 +90,11 @@ export default {
         },
       },
       fontFamily: {
-        heading: ['"Urbanist"', ...defaultTheme.fontFamily.sans],
-        sans: ['"Urbanist"', ...defaultTheme.fontFamily.sans],
+        display: ['"Bricolage Grotesque"', ...defaultTheme.fontFamily.sans],
+        editorial: ['"Syne"', '"Bricolage Grotesque"', ...defaultTheme.fontFamily.sans],
+        heading: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
+        sans: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
+        serif: ['"Instrument Serif"', ...defaultTheme.fontFamily.serif],
         mono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
       },
       borderRadius: {

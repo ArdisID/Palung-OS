@@ -1,6 +1,7 @@
+import { motion, useReducedMotion } from 'framer-motion'
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { LoadingState } from '@/components/ui/StateView'
+import { WorkspaceLoader } from '@/components/ui/WorkspaceLoader'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { LandingPage } from '@/features/landing/LandingPage'
 import { DashboardShell } from '@/layouts/DashboardShell'
@@ -70,6 +71,26 @@ function ProtectedRoute({ allowedRoles, children }) {
   return children
 }
 
+function PublicRouteTransition({ children }) {
+  const { pathname } = useLocation()
+  const shouldReduceMotion = useReducedMotion()
+
+  return (
+    <motion.div
+      key={pathname}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={
+        shouldReduceMotion
+          ? { duration: 0 }
+          : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
+      }
+    >
+      {children}
+    </motion.div>
+  )
+}
+
 function RootEntry() {
   const token = useAuthStore((s) => s.token)
   const user = useAuthStore((s) => s.user)
@@ -78,11 +99,35 @@ function RootEntry() {
     return <Navigate to={getHomePath(user.role)} replace />
   }
 
-  return <LandingPage />
+  return (
+    <PublicRouteTransition>
+      <LandingPage />
+    </PublicRouteTransition>
+  )
 }
 
-function RouteView({ children }) {
-  return <Suspense fallback={<LoadingState label="Memuat halaman..." />}>{children}</Suspense>
+function RouteView({ children, label = 'Menyiapkan ruang kerja...' }) {
+  return <Suspense fallback={<WorkspaceLoader label={label} />}>{children}</Suspense>
+}
+
+function RouteProgressIndicator() {
+  const { pathname } = useLocation()
+  const shouldReduceMotion = useReducedMotion()
+
+  if (shouldReduceMotion) return null
+
+  return (
+    <motion.div
+      key={pathname}
+      aria-hidden="true"
+      data-testid="route-progress-indicator"
+      initial={{ scaleX: 0, opacity: 0.95 }}
+      animate={{ scaleX: [0, 0.72, 1], opacity: [0.95, 0.95, 0] }}
+      transition={{ duration: 0.4, times: [0, 0.55, 1], ease: [0.22, 1, 0.36, 1] }}
+      style={{ transformOrigin: 'left' }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-[#002CF3]"
+    />
+  )
 }
 
 function ScrollToTopOnRouteChange() {
@@ -96,10 +141,18 @@ function ScrollToTopOnRouteChange() {
 export function AppRouter() {
   return (
     <BrowserRouter>
+      <RouteProgressIndicator />
       <ScrollToTopOnRouteChange />
       <Routes>
         <Route path="/" element={<RootEntry />} />
-        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/login"
+          element={
+            <PublicRouteTransition>
+              <LoginPage />
+            </PublicRouteTransition>
+          }
+        />
 
         {/* Admin Dinas Kesehatan */}
         <Route
@@ -114,7 +167,7 @@ export function AppRouter() {
           <Route
             path="command-center"
             element={
-              <RouteView>
+              <RouteView label="Menyiapkan Command Center...">
                 <CommandCenterPage />
               </RouteView>
             }
@@ -122,7 +175,7 @@ export function AppRouter() {
           <Route
             path="audit-logs"
             element={
-              <RouteView>
+              <RouteView label="Memuat Audit Trail...">
                 <AuditLogsPage />
               </RouteView>
             }
@@ -130,7 +183,7 @@ export function AppRouter() {
           <Route
             path="master-data"
             element={
-              <RouteView>
+              <RouteView label="Memuat Master Data...">
                 <MasterDataPage />
               </RouteView>
             }
@@ -150,7 +203,7 @@ export function AppRouter() {
           <Route
             path="inventaris"
             element={
-              <RouteView>
+              <RouteView label="Menyiapkan Inventaris Batch...">
                 <InventoryPage />
               </RouteView>
             }
@@ -158,7 +211,7 @@ export function AppRouter() {
           <Route
             path="ocr-scan"
             element={
-              <RouteView>
+              <RouteView label="Memuat Pemindai OCR...">
                 <OcrScanPage />
               </RouteView>
             }
@@ -166,7 +219,7 @@ export function AppRouter() {
           <Route
             path="redistribusi"
             element={
-              <RouteView>
+              <RouteView label="Memuat Panel Redistribusi...">
                 <RedistributionPage />
               </RouteView>
             }
@@ -186,7 +239,7 @@ export function AppRouter() {
           <Route
             path="tugas"
             element={
-              <RouteView>
+              <RouteView label="Memuat Tugas Pengiriman...">
                 <CourierTasksPage />
               </RouteView>
             }
@@ -194,7 +247,7 @@ export function AppRouter() {
           <Route
             path="riwayat"
             element={
-              <RouteView>
+              <RouteView label="Memuat Riwayat Serah Terima...">
                 <CourierHistoryPage />
               </RouteView>
             }

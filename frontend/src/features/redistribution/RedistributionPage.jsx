@@ -74,19 +74,19 @@ function abbreviateMedicine(name = '') {
   return name.split(/\s+/)[0].slice(0, 3).toUpperCase()
 }
 
-function ScoreCriterionBar({ label, weightLabel, score, progressClassName = 'bg-brand-700' }) {
+function ScoreCriterionBar({ label, weightLabel, score, progressClassName = 'bg-[#002CF3]' }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-ink">
-          {label} <span className="text-ink-muted">({weightLabel})</span>
+        <span className="font-medium text-[#06076A]">
+          {label} <span className="text-[#64748B]">({weightLabel})</span>
         </span>
-        <span className="font-mono font-semibold text-ink">{score}/100</span>
+        <span className="font-mono font-semibold text-[#06076A]">{score}/100</span>
       </div>
       <Progress.Root
         value={score}
         max={100}
-        className="h-2.5 w-full overflow-hidden rounded-full bg-mist"
+        className="h-2 w-full overflow-hidden rounded-full bg-[#F6F8FC]"
       >
         <Progress.Indicator
           className={cn('size-full rounded-full transition-transform duration-200', progressClassName)}
@@ -102,7 +102,7 @@ function FocusedBarCallout({ x, y, width, index, value, activeIndex, primaryHex 
     return null
   }
   const cx = x + width / 2
-  const pillWidth = 64
+  const pillWidth = 58
   const pillHeight = 24
   const pillX = Math.max(4, cx - pillWidth / 2)
   const pillY = Math.max(2, y - pillHeight - 10)
@@ -114,7 +114,7 @@ function FocusedBarCallout({ x, y, width, index, value, activeIndex, primaryHex 
         y={pillY}
         width={pillWidth}
         height={pillHeight}
-        rx={12}
+        rx={6}
         fill={primaryHex}
       />
       <text
@@ -123,7 +123,7 @@ function FocusedBarCallout({ x, y, width, index, value, activeIndex, primaryHex 
         textAnchor="middle"
         fill="#FFFFFF"
         fontSize={11}
-        fontWeight={700}
+        fontWeight={600}
         fontFamily="JetBrains Mono, monospace"
       >
         {value}
@@ -131,56 +131,56 @@ function FocusedBarCallout({ x, y, width, index, value, activeIndex, primaryHex 
       <circle
         cx={cx}
         cy={y}
-        r={5}
+        r={4.5}
         fill={primaryHex}
         stroke="#FFFFFF"
-        strokeWidth={2.5}
+        strokeWidth={2}
       />
     </g>
   )
 }
 
-function ScoreChartTooltip({ active, payload, pillBg = 'bg-brand-50', pillText = 'text-brand-700' }) {
+function ScoreChartTooltip({ active, payload, pillBg = 'bg-[#EFF4FF]', pillText = 'text-[#002CF3]' }) {
   if (!active || !payload?.length) return null
   const item = payload[0]?.payload
   if (!item) return null
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 shadow-card-hover">
-      <div className="text-xs font-bold text-ink">{item.medicineName}</div>
-      <div className="text-[11px] text-ink-muted">{item.donorName}</div>
+    <div className="rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] px-3.5 py-2.5 shadow-[0_8px_24px_rgba(6,7,106,0.08)]">
+      <div className="text-xs font-semibold text-[#06076A]">{item.medicineName}</div>
+      <div className="text-[11px] text-[#504B66]">{item.donorName}</div>
       <div className="mt-2 flex items-center gap-3 font-mono text-[11px]">
-        <span className={cn('rounded-full px-2 py-0.5 font-semibold', pillBg, pillText)}>
+        <span className={cn('rounded-md px-2 py-0.5 font-semibold', pillBg, pillText)}>
           Skor {item.finalScore}
         </span>
-        <span className="text-ink-muted">
+        <span className="text-[#504B66]">
           Saran {item.recommendedQty} {item.unit}
         </span>
-        <span className="text-ink-muted">{item.distanceKm} km</span>
+        <span className="text-[#64748B]">{item.distanceKm} km</span>
       </div>
     </div>
   )
 }
 
-function CapacityChartTooltip({ active, payload, pillText = 'text-brand-700' }) {
+function CapacityChartTooltip({ active, payload, pillText = 'text-[#002CF3]' }) {
   if (!active || !payload?.length) return null
   const item = payload[0]?.payload
   if (!item) return null
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 shadow-card-hover">
-      <div className="text-xs font-bold text-ink">{item.medicineName}</div>
-      <div className="text-[11px] text-ink-muted">{item.donorName}</div>
+    <div className="rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] px-3.5 py-2.5 shadow-[0_8px_24px_rgba(6,7,106,0.08)]">
+      <div className="text-xs font-semibold text-[#06076A]">{item.medicineName}</div>
+      <div className="text-[11px] text-[#504B66]">{item.donorName}</div>
       <div className="mt-2 flex flex-col gap-1 font-mono text-[11px]">
         <div className="flex items-center justify-between gap-4">
           <span className={cn('font-semibold', pillText)}>Surplus Siap Donor</span>
-          <span className="font-bold text-ink">
+          <span className="font-semibold text-[#06076A]">
             {item.surplusQty} {item.unit}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-ink-muted">Buffer Wajib (14 Hr)</span>
-          <span className="font-semibold text-ink">
+          <span className="text-[#64748B]">Buffer Wajib (14 Hr)</span>
+          <span className="font-medium text-[#06076A]">
             {item.bufferQty} {item.unit}
           </span>
         </div>
@@ -456,46 +456,51 @@ export function RedistributionPage() {
   ).length
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-[-0.02em] text-ink sm:text-[28px]">
+          <h1 className="font-heading text-2xl font-semibold tracking-[-0.015em] text-[#06076A] sm:text-[28px]">
             Smart Redistribution Engine
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-1 text-sm text-[#504B66]">
             {facility?.name} &middot; Algoritma MCDS deterministik dengan perlindungan stok penyangga
-            14 hari dan gerbang kepatuhan SOP.
+            14 hari
           </p>
         </div>
         <span
           className={cn(
-            'inline-flex items-center rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold shadow-card',
+            'inline-flex items-center rounded-md border px-2.5 py-1 font-mono text-xs font-medium',
             theme.pillBg,
             theme.pillBorder,
             theme.pillText,
           )}
         >
-          BUFFER DONOR &ge; 14 HARI
+          Buffer donor &ge; 14 hari
         </span>
       </div>
 
-      {/* Row 1: 4 LimeCare KPI Cards */}
+      {/* Row 1: 4 KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div
           className={cn(
-            'flex flex-col justify-between rounded-3xl border p-5',
+            'flex flex-col justify-between rounded-2xl border p-5 shadow-card transition-colors',
             theme.featuredCard,
           )}
         >
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-sm font-semibold text-[#0F172A]">Kandidat Donor</span>
-          </div>
-          <div className="my-2 font-heading text-3xl font-bold tabular-nums tracking-tight text-[#0F172A]">
+          <div className="text-xs font-medium text-[#504B66]">Kandidat Donor</div>
+          <div className="my-2 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
             {recommendations.length}
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#0F172A]/85">
-            <span className="rounded-full bg-[#0F172A] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#504B66]">
+            <span
+              className={cn(
+                'rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold',
+                theme.pillBorder,
+                theme.pillBg,
+                theme.pillText,
+              )}
+            >
               {topRec ? `Top ${topRec.finalScore}` : 'Kosong'}
             </span>
             <span className="truncate font-medium">
@@ -504,20 +509,18 @@ export function RedistributionPage() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl border border-slate-200/70 bg-white p-5">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-sm font-medium text-slate-600">Permintaan Masuk</span>
-          </div>
-          <div className="my-2 font-heading text-3xl font-bold tabular-nums tracking-tight text-[#0F172A]">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#DCE6FA] bg-[#FDFEFE] p-5 shadow-card">
+          <div className="text-xs font-medium text-[#64748B]">Permintaan Masuk</div>
+          <div className="my-2 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
             {incomingRequests.length}
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-600">
+          <div className="flex items-center gap-2 text-xs text-[#64748B]">
             <span
               className={cn(
-                'rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold',
+                'rounded-md px-2 py-0.5 font-mono text-[11px] font-medium',
                 pendingIncoming > 0
                   ? 'bg-amber-50 text-status-warning'
-                  : 'bg-slate-100 text-slate-700',
+                  : 'bg-[#F6F8FC] text-[#504B66]',
               )}
             >
               {pendingIncoming > 0 ? `${pendingIncoming} Menunggu` : 'Terkendali'}
@@ -526,30 +529,26 @@ export function RedistributionPage() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl border border-slate-200/70 bg-white p-5">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-sm font-medium text-slate-600">Pengajuan &amp; Token</span>
-          </div>
-          <div className="my-2 font-heading text-3xl font-bold tabular-nums tracking-tight text-[#0F172A]">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#DCE6FA] bg-[#FDFEFE] p-5 shadow-card">
+          <div className="text-xs font-medium text-[#64748B]">Pengajuan &amp; Token</div>
+          <div className="my-2 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
             {outgoingRequests.length}
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-600">
-            <span className="rounded-full bg-[#0F172A] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+          <div className="flex items-center gap-2 text-xs text-[#64748B]">
+            <span className="rounded-md border border-[#DCE6FA] bg-[#F6F8FC] px-2 py-0.5 font-mono text-[11px] font-medium text-[#06076A]">
               {activeTokenCount > 0 ? `${activeTokenCount} Token` : 'Pantau'}
             </span>
             <span className="truncate">Token serah terima 6-digit</span>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl border border-slate-200/70 bg-white p-5">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-sm font-medium text-slate-600">Blokir Regulasi NPP</span>
-          </div>
-          <div className="my-2 font-heading text-3xl font-bold tabular-nums tracking-tight text-[#0F172A]">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#DCE6FA] bg-[#FDFEFE] p-5 shadow-card">
+          <div className="text-xs font-medium text-[#64748B]">Blokir Regulasi NPP</div>
+          <div className="my-2 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
             {blockedItems.length}
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-600">
-            <span className="rounded-full bg-red-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-status-critical">
+          <div className="flex items-center gap-2 text-xs text-[#64748B]">
+            <span className="rounded-md bg-red-50 px-2 py-0.5 font-mono text-[11px] font-medium text-status-critical">
               Blokir SIPNAP
             </span>
             <span className="truncate">Narkotika/Psikotropika</span>
@@ -559,21 +558,21 @@ export function RedistributionPage() {
 
       {/* Compact NPP Guardrail Strip */}
       {blockedItems.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200/80 bg-red-50/70 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200/80 bg-red-50/70 px-4 py-3">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-            <Ban className="size-4 shrink-0 text-red-700" aria-hidden="true" />
+            <Ban className="size-4 shrink-0 text-red-700" strokeWidth={1.5} aria-hidden="true" />
             <span className="font-semibold text-red-900">
               Guardrail SOP Regulasi NPP Aktif:
             </span>
             <span className="text-red-800">
-              {blockedItems.length} item dikecualikan dari redistribusi lintas-puskesmas.
+              {blockedItems.length} item dikecualikan dari redistribusi lintas-puskesmas
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {blockedItems.map((b) => (
               <div
                 key={b.medicine.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-ink"
+                className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-[#06076A]"
               >
                 <NppBlockedBadge />
                 <span>{b.medicine.generic_name}</span>
@@ -583,16 +582,16 @@ export function RedistributionPage() {
         </div>
       )}
 
-      {/* Row 2: Dual Recharts Analytical Bento */}
+      {/* Row 2: Dual Recharts Analytical Section */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* Left Chart (7 Cols): Capsule Bar Chart + Floating Score Callout */}
-        <Card className="min-w-0 rounded-3xl border-slate-200/80 shadow-card xl:col-span-7">
+        {/* Left Chart (7 Cols): Score Chart + Floating Callout */}
+        <Card className="min-w-0 rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card xl:col-span-7">
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle className="font-heading text-lg font-bold tracking-tight text-ink">
+              <CardTitle className="font-heading text-base font-semibold text-[#06076A]">
                 Analisis Skor Kandidat Donor (MCDS)
               </CardTitle>
-              <CardDescription className="mt-0.5 text-xs text-ink-muted">
+              <CardDescription className="mt-0.5 text-xs text-[#504B66]">
                 Klik batang untuk menyorot kandidat pada tabel &amp; rincian skor
               </CardDescription>
             </div>
@@ -603,7 +602,7 @@ export function RedistributionPage() {
               id="mcds-chart-filter"
               value={chartCategory}
               onChange={(e) => setChartCategory(e.target.value)}
-              className={cn('bg-mist py-2', theme.inputFocus)}
+              className={cn('rounded-xl border-[#DCE6FA] bg-[#F6F8FC] py-2 text-[#06076A]', theme.inputFocus)}
             >
               <option value="all">Semua Kandidat</option>
               <option value="critical">Prioritas Kritis (DOI &le; 7 hr)</option>
@@ -612,7 +611,7 @@ export function RedistributionPage() {
           </CardHeader>
           <CardContent>
             {scoreChartData.length === 0 ? (
-              <div className="flex h-[260px] items-center justify-center rounded-2xl bg-mist/60 px-4 text-center text-xs text-ink-muted">
+              <div className="flex h-[260px] items-center justify-center rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] px-4 text-center text-xs text-[#504B66]">
                 Tidak ada kandidat donor pada filter kategori ini.
               </div>
             ) : (
@@ -632,7 +631,7 @@ export function RedistributionPage() {
                       tick={{
                         fill: '#64748B',
                         fontSize: 11,
-                        fontFamily: 'Urbanist, system-ui, sans-serif',
+                        fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
                       }}
                     />
                     <YAxis
@@ -652,14 +651,14 @@ export function RedistributionPage() {
                         fill: theme.isSurplus
                           ? 'rgba(2, 132, 199, 0.08)'
                           : 'rgba(15, 118, 110, 0.06)',
-                        radius: 14,
+                        radius: 6,
                       }}
                     />
                     <Bar
                       dataKey="finalScore"
                       isAnimationActive={false}
-                      radius={[16, 16, 16, 16]}
-                      maxBarSize={44}
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={40}
                       className="cursor-pointer"
                       onClick={(entry) => {
                         const clickedKey = entry?.payload?.key ?? entry?.key
@@ -691,18 +690,18 @@ export function RedistributionPage() {
           </CardContent>
         </Card>
 
-        {/* Right Chart (5 Cols): Separated Two-Part Pill Stacked Bar Chart */}
-        <Card className="min-w-0 rounded-3xl border-slate-200/80 shadow-card xl:col-span-5">
+        {/* Right Chart (5 Cols): Separated Two-Part Stacked Bar Chart */}
+        <Card className="min-w-0 rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card xl:col-span-5">
           <CardHeader className="pb-2">
-            <CardTitle className="font-heading text-lg font-bold tracking-tight text-ink">
+            <CardTitle className="font-heading text-base font-semibold text-[#06076A]">
               Kapasitas Surplus vs Buffer
             </CardTitle>
-            <CardDescription className="mt-0.5 text-xs text-ink-muted">
+            <CardDescription className="mt-0.5 text-xs text-[#504B66]">
               Stok aman wajib 14 hari dibandingkan kuota siap donor
             </CardDescription>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span className="text-xs font-semibold text-ink">Proporsi Unit Stok</span>
-              <div className="flex items-center gap-3 text-[11px] font-medium text-ink-muted">
+              <span className="text-xs font-semibold text-[#06076A]">Proporsi Unit Stok</span>
+              <div className="flex items-center gap-3 text-[11px] font-medium text-[#504B66]">
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     className={cn('size-2.5 rounded-full', theme.progressFill)}
@@ -711,7 +710,7 @@ export function RedistributionPage() {
                   Surplus Donor
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="size-2.5 rounded-full bg-slate-500" aria-hidden="true" />
+                  <span className="size-2.5 rounded-full bg-[#64748B]" aria-hidden="true" />
                   Buffer 14 Hr
                 </span>
               </div>
@@ -719,7 +718,7 @@ export function RedistributionPage() {
           </CardHeader>
           <CardContent>
             {capacityChartData.length === 0 ? (
-              <div className="flex h-[240px] items-center justify-center rounded-2xl bg-mist/60 px-4 text-center text-xs text-ink-muted">
+              <div className="flex h-[240px] items-center justify-center rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] px-4 text-center text-xs text-[#504B66]">
                 Belum ada data kapasitas batch surplus untuk ditampilkan.
               </div>
             ) : (
@@ -739,7 +738,7 @@ export function RedistributionPage() {
                       tick={{
                         fill: '#64748B',
                         fontSize: 11,
-                        fontFamily: 'Urbanist, system-ui, sans-serif',
+                        fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
                       }}
                     />
                     <YAxis
@@ -753,7 +752,7 @@ export function RedistributionPage() {
                     />
                     <Tooltip
                       content={<CapacityChartTooltip pillText={theme.pillText} />}
-                      cursor={{ fill: 'rgba(100, 116, 139, 0.06)', radius: 10 }}
+                      cursor={{ fill: 'rgba(100, 116, 139, 0.06)', radius: 6 }}
                     />
                     <Bar
                       dataKey="bufferQty"
@@ -762,8 +761,8 @@ export function RedistributionPage() {
                       fill="#64748B"
                       stroke="#FFFFFF"
                       strokeWidth={3}
-                      radius={[10, 10, 10, 10]}
-                      maxBarSize={34}
+                      radius={[4, 4, 4, 4]}
+                      maxBarSize={32}
                     />
                     <Bar
                       dataKey="surplusQty"
@@ -772,8 +771,8 @@ export function RedistributionPage() {
                       fill={theme.primaryHex}
                       stroke="#FFFFFF"
                       strokeWidth={3}
-                      radius={[10, 10, 10, 10]}
-                      maxBarSize={34}
+                      radius={[4, 4, 4, 4]}
+                      maxBarSize={32}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -783,29 +782,29 @@ export function RedistributionPage() {
         </Card>
       </div>
 
-      {/* Row 3: Unified Bottom LimeCare Card */}
-      <Card className="overflow-hidden rounded-3xl border-slate-200/70 shadow-none">
+      {/* Row 3: Unified Bottom Tabs & Table Card */}
+      <Card className="overflow-hidden rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card">
         <Tabs.Root value={activeTab} onValueChange={setActiveTab}>
-          <div className="flex flex-col gap-3 border-b border-slate-100 p-5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-col gap-3 border-b border-[#DCE6FA]/80 p-5 xl:flex-row xl:items-center xl:justify-between">
             <Tabs.List
               aria-label="Alur redistribusi obat"
-              className="grid w-full grid-cols-1 gap-1 rounded-2xl bg-[#F9FAFB] p-1 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center sm:rounded-full"
+              className="grid w-full grid-cols-1 gap-1 rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-1 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center"
             >
               <Tabs.Trigger
                 value="recommendations"
-                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors data-[state=active]:bg-[#0F172A] data-[state=active]:text-white"
+                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium text-[#504B66] transition-colors hover:text-[#06076A] data-[state=active]:bg-[#002CF3] data-[state=active]:font-semibold data-[state=active]:text-white"
               >
                 Rekomendasi Donor ({recommendations.length})
               </Tabs.Trigger>
               <Tabs.Trigger
                 value="incoming"
-                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors data-[state=active]:bg-[#0F172A] data-[state=active]:text-white"
+                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium text-[#504B66] transition-colors hover:text-[#06076A] data-[state=active]:bg-[#002CF3] data-[state=active]:font-semibold data-[state=active]:text-white"
               >
                 Permintaan Masuk ({incomingRequests.length})
               </Tabs.Trigger>
               <Tabs.Trigger
                 value="outgoing"
-                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors data-[state=active]:bg-[#0F172A] data-[state=active]:text-white"
+                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium text-[#504B66] transition-colors hover:text-[#06076A] data-[state=active]:bg-[#002CF3] data-[state=active]:font-semibold data-[state=active]:text-white"
               >
                 Pengajuan &amp; Token ({outgoingRequests.length})
               </Tabs.Trigger>
@@ -814,17 +813,18 @@ export function RedistributionPage() {
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="relative flex-1 sm:w-52">
                 <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
+                  strokeWidth={1.5}
+                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#64748B]"
                   aria-hidden="true"
                 />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari obat, puskesmas, batch..."
+                  placeholder="Cari obat, unit, atau batch"
                   aria-label="Cari daftar redistribusi"
                   className={cn(
-                    'min-h-[44px] w-full rounded-full border border-slate-200 bg-mist/60 pl-10 pr-4 text-xs text-ink placeholder:text-ink-muted focus:bg-white sm:text-sm',
+                    'min-h-[44px] w-full rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] pl-10 pr-4 text-xs text-[#06076A] placeholder:text-[#64748B] focus:bg-white sm:text-sm',
                     theme.inputFocus,
                   )}
                 />
@@ -837,11 +837,12 @@ export function RedistributionPage() {
                   wrapperClassName="w-full sm:w-auto"
                   startAdornment={
                     <ArrowUpDown
-                      className="pointer-events-none absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-muted"
+                      strokeWidth={1.5}
+                      className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#64748B]"
                       aria-hidden="true"
                     />
                   }
-                  className={cn('sm:text-sm', theme.inputFocus)}
+                  className={cn('rounded-xl border-[#DCE6FA] bg-[#F6F8FC] text-[#06076A] sm:text-sm', theme.inputFocus)}
                 >
                   <option value="score">Urutkan: Skor Tertinggi</option>
                   <option value="distance">Urutkan: Jarak Terdekat</option>
@@ -868,42 +869,42 @@ export function RedistributionPage() {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-mist/70 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                      <th className="px-5 py-3.5">Obat &amp; Batch</th>
-                      <th className="px-4 py-3.5">Puskesmas Donor</th>
-                      <th className="px-4 py-3.5">DOI / Kedaluwarsa</th>
-                      <th className="px-4 py-3.5">Kuota Saran</th>
-                      <th className="px-4 py-3.5">Skor MCDS</th>
-                      <th className="px-5 py-3.5 text-right">Aksi</th>
+                    <tr className="border-b border-[#DCE6FA] bg-[#F6F8FC] text-xs font-medium text-[#64748B]">
+                      <th className="px-5 py-3.5 font-medium">Obat &amp; batch</th>
+                      <th className="px-4 py-3.5 font-medium">Puskesmas donor</th>
+                      <th className="px-4 py-3.5 font-medium">DOI / kedaluwarsa</th>
+                      <th className="px-4 py-3.5 font-medium">Kuota saran</th>
+                      <th className="px-4 py-3.5 font-medium">Skor MCDS</th>
+                      <th className="px-5 py-3.5 text-right font-medium">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#E8EEF9]">
                     {filteredRecommendations.map((rec) => {
                       const isChartFocused = rec.key === activeChartKey
                       return (
                         <tr
                           key={rec.key}
                           className={cn(
-                            'transition-colors hover:bg-mist/60',
-                            isChartFocused && 'bg-brand-50/40',
+                            'border-l-2 border-l-transparent transition-colors',
+                            isChartFocused ? theme.rowFocus : theme.rowHover,
                           )}
                         >
                           <td className="px-5 py-4 align-middle">
                             <div className="flex flex-col gap-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-heading font-bold text-ink">
+                                <span className="font-heading font-semibold text-[#06076A]">
                                   {rec.medicine.generic_name} {rec.medicine.strength}
                                 </span>
                                 {rec.requiresColdChain && <ColdChainBadge />}
                               </div>
-                              <span className="font-mono text-xs text-ink-muted">
+                              <span className="font-mono text-xs text-[#64748B]">
                                 Batch {rec.donorBatch.batch_number}
                               </span>
                             </div>
                           </td>
                           <td className="px-4 py-4 align-middle">
-                            <div className="font-semibold text-ink">{rec.donorFacility.name}</div>
-                            <div className="text-xs text-ink-muted">
+                            <div className="font-semibold text-[#06076A]">{rec.donorFacility.name}</div>
+                            <div className="text-xs text-[#64748B]">
                               {rec.distanceKm} km &middot; estimasi {rec.estimatedMinutes} menit
                             </div>
                           </td>
@@ -913,26 +914,26 @@ export function RedistributionPage() {
                                 status={rec.receiverDoi <= 7 ? 'kritis' : 'waspada'}
                                 suffix={`DOI ${rec.receiverDoi} hr`}
                               />
-                              <span className="font-mono text-xs text-ink-muted">
+                              <span className="font-mono text-xs text-[#64748B]">
                                 Exp {rec.expiryDaysLeft} hari lagi
                               </span>
                             </div>
                           </td>
-                          <td className="px-4 py-4 align-middle font-mono">
-                            <div className="font-bold text-ink">
+                          <td className="px-4 py-4 align-middle font-mono tabular-nums">
+                            <div className="font-semibold text-[#06076A]">
                               {rec.recommendedQty} {rec.medicine.unit}
                             </div>
-                            <div className="text-[11px] text-ink-muted">
+                            <div className="text-[11px] text-[#64748B]">
                               Maks. aman {rec.maxDonatableQty}
                             </div>
                           </td>
                           <td className="px-4 py-4 align-middle">
                             <span
                               className={cn(
-                                'inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs font-bold tabular-nums',
+                                'inline-flex items-center rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums',
                                 isChartFocused
-                                  ? 'border-lime-border bg-lime text-ink'
-                                  : cn(theme.pillBg, theme.pillBorder, theme.pillText),
+                                  ? cn(theme.pillBg, theme.pillBorder, theme.pillText)
+                                  : 'border-[#DCE6FA] bg-[#F6F8FC] text-[#06076A]',
                               )}
                             >
                               {rec.finalScore}/100
@@ -943,12 +944,13 @@ export function RedistributionPage() {
                               size="sm"
                               onClick={() => openRecommendationDrawer(rec)}
                               className={cn(
-                                'min-h-[44px] rounded-full px-4 font-semibold',
+                                'min-h-[44px] rounded-xl px-4 font-semibold',
                                 theme.solidBtn,
                               )}
                             >
                               <SlidersHorizontal
                                 data-icon="inline-start"
+                                strokeWidth={1.5}
                                 aria-hidden="true"
                               />
                               <span>Tinjau Skor &amp; Ajukan</span>
@@ -965,16 +967,23 @@ export function RedistributionPage() {
                 {filteredRecommendations.map((rec) => (
                   <article
                     key={rec.key}
-                    className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4"
+                    className="flex flex-col gap-3 rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="font-heading text-base font-bold text-ink">
+                        <div className="font-heading text-base font-semibold text-[#06076A]">
                           {rec.medicine.generic_name} {rec.medicine.strength}
                         </div>
-                        <div className="text-xs text-ink-muted">{rec.donorFacility.name}</div>
+                        <div className="text-xs text-[#504B66]">{rec.donorFacility.name}</div>
                       </div>
-                      <span className="inline-flex shrink-0 items-center rounded-full border border-lime-border bg-lime px-2.5 py-1 font-mono text-xs font-bold text-ink">
+                      <span
+                        className={cn(
+                          'inline-flex shrink-0 items-center rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums',
+                          theme.pillBg,
+                          theme.pillBorder,
+                          theme.pillText,
+                        )}
+                      >
                         {rec.finalScore}/100
                       </span>
                     </div>
@@ -985,15 +994,15 @@ export function RedistributionPage() {
                         suffix={`DOI ${rec.receiverDoi} hr`}
                       />
                       {rec.requiresColdChain && <ColdChainBadge />}
-                      <span className="font-mono text-xs text-ink-muted">
+                      <span className="font-mono text-xs text-[#64748B]">
                         {rec.distanceKm} km &middot; {rec.expiryDaysLeft} hr exp
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                    <div className="flex items-center justify-between border-t border-[#DCE6FA]/70 pt-3">
                       <div className="font-mono text-xs">
-                        <span className="text-ink-muted">Saran: </span>
-                        <strong className="text-ink">
+                        <span className="text-[#64748B]">Saran: </span>
+                        <strong className="text-[#06076A]">
                           {rec.recommendedQty} {rec.medicine.unit}
                         </strong>
                       </div>
@@ -1001,12 +1010,13 @@ export function RedistributionPage() {
                         size="sm"
                         onClick={() => openRecommendationDrawer(rec)}
                         className={cn(
-                          'min-h-[44px] rounded-full px-4 font-semibold',
+                          'min-h-[44px] rounded-xl px-4 font-semibold',
                           theme.solidBtn,
                         )}
                       >
                         <SlidersHorizontal
                           data-icon="inline-start"
+                          strokeWidth={1.5}
                           aria-hidden="true"
                         />
                         <span>Tinjau Skor &amp; Ajukan</span>
@@ -1030,13 +1040,13 @@ export function RedistributionPage() {
                 {filteredIncoming.map((req) => (
                   <article
                     key={req.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] p-4 sm:flex-row sm:items-center"
                   >
                     <div className="flex flex-col gap-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={cn(
-                            'rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold',
+                            'rounded-md border px-2.5 py-0.5 font-mono text-xs font-semibold',
                             theme.pillBg,
                             theme.pillBorder,
                             theme.pillText,
@@ -1049,15 +1059,15 @@ export function RedistributionPage() {
                           <ColdChainBadge />
                         )}
                       </div>
-                      <h3 className="font-heading text-base font-bold text-ink">
+                      <h3 className="font-heading text-base font-semibold text-[#06076A]">
                         {req.receiver?.name} meminta {req.requested_qty} {req.medicine?.unit}{' '}
                         {req.medicine?.generic_name}
                       </h3>
-                      <p className="text-xs text-ink-muted">
+                      <p className="text-xs text-[#504B66]">
                         Batch <span className="font-mono">{req.batch?.batch_number}</span>{' '}
                         &middot; Skor MCDS{' '}
-                        <strong className="font-mono text-ink">{req.mcds_score}</strong> &middot;{' '}
-                        {formatDateTimeID(req.created_at)}
+                        <strong className="font-mono text-[#06076A]">{req.mcds_score}</strong>{' '}
+                        &middot; {formatDateTimeID(req.created_at)}
                       </p>
                       {req.rejection_reason && (
                         <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-status-critical">
@@ -1065,7 +1075,7 @@ export function RedistributionPage() {
                         </p>
                       )}
                       {req.cancellation_reason && (
-                        <p className="rounded-xl border border-slate-200 bg-mist px-3 py-2 text-xs text-ink-muted">
+                        <p className="rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] px-3 py-2 text-xs text-[#504B66]">
                           Alasan pembatalan: {req.cancellation_reason}
                         </p>
                       )}
@@ -1076,22 +1086,23 @@ export function RedistributionPage() {
                         <Button
                           size="sm"
                           variant="dangerOutline"
-                          className="min-h-[44px] rounded-full px-4"
+                          className="min-h-[44px] rounded-xl px-4"
                           onClick={() => openRespondModal(req, 'reject')}
                         >
-                          <XCircle data-icon="inline-start" aria-hidden="true" />
+                          <XCircle data-icon="inline-start" strokeWidth={1.5} aria-hidden="true" />
                           <span>Tolak</span>
                         </Button>
                         <Button
                           size="sm"
                           className={cn(
-                            'min-h-[44px] rounded-full px-4 font-semibold',
+                            'min-h-[44px] rounded-xl px-4 font-semibold',
                             theme.solidBtn,
                           )}
                           onClick={() => openRespondModal(req, 'approve')}
                         >
                           <CheckCircle2
                             data-icon="inline-start"
+                            strokeWidth={1.5}
                             aria-hidden="true"
                           />
                           <span>Setujui &amp; Tugaskan Kurir</span>
@@ -1099,9 +1110,9 @@ export function RedistributionPage() {
                       </div>
                     ) : (
                       <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
-                        <div className="font-mono text-xs text-ink-muted">
+                        <div className="font-mono text-xs text-[#64748B]">
                           Disetujui:{' '}
-                          <strong className="text-ink">
+                          <strong className="text-[#06076A]">
                             {req.approved_qty ?? 0} {req.medicine?.unit}
                           </strong>
                         </div>
@@ -1112,11 +1123,11 @@ export function RedistributionPage() {
                             variant="outline"
                             onClick={() => setSbbkTarget(req)}
                             className={cn(
-                              'min-h-[44px] w-full rounded-full border-slate-200 bg-white px-4 text-xs font-semibold text-ink sm:w-auto',
+                              'min-h-[44px] w-full rounded-xl border-[#DCE6FA] bg-[#FDFEFE] px-4 text-xs font-semibold text-[#06076A] sm:w-auto',
                               theme.outlineHover,
                             )}
                           >
-                            <Printer data-icon="inline-start" aria-hidden="true" />
+                            <Printer data-icon="inline-start" strokeWidth={1.5} aria-hidden="true" />
                             <span>Cetak SBBK</span>
                           </Button>
                         )}
@@ -1140,13 +1151,13 @@ export function RedistributionPage() {
                 {filteredOutgoing.map((req) => (
                   <article
                     key={req.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] p-4 sm:flex-row sm:items-center"
                   >
                     <div className="flex flex-col gap-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={cn(
-                            'rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold',
+                            'rounded-md border px-2.5 py-0.5 font-mono text-xs font-semibold',
                             theme.pillBg,
                             theme.pillBorder,
                             theme.pillText,
@@ -1156,11 +1167,11 @@ export function RedistributionPage() {
                         </span>
                         <WorkflowStatusBadge status={req.status} />
                       </div>
-                      <h3 className="font-heading text-base font-bold text-ink">
+                      <h3 className="font-heading text-base font-semibold text-[#06076A]">
                         {req.medicine?.generic_name} {req.medicine?.strength} &middot;{' '}
                         {req.approved_qty || req.requested_qty} {req.medicine?.unit}
                       </h3>
-                      <p className="text-xs text-ink-muted">
+                      <p className="text-xs text-[#504B66]">
                         Donor: {req.donor?.name} &middot; Batch{' '}
                         <span className="font-mono">{req.batch?.batch_number}</span> &middot;{' '}
                         {formatDateTimeID(req.created_at)}
@@ -1171,7 +1182,7 @@ export function RedistributionPage() {
                         </p>
                       )}
                       {req.cancellation_reason && (
-                        <p className="text-xs font-medium text-ink-muted">
+                        <p className="text-xs font-medium text-[#64748B]">
                           Alasan pembatalan: {req.cancellation_reason}
                         </p>
                       )}
@@ -1181,7 +1192,7 @@ export function RedistributionPage() {
                       {req.delivery && ['approved', 'in_transit'].includes(req.status) && (
                         <div
                           className={cn(
-                            'rounded-2xl border px-4 py-2.5 text-right',
+                            'rounded-xl border px-4 py-2.5 text-right',
                             theme.pillBg,
                             theme.pillBorder,
                           )}
@@ -1192,10 +1203,10 @@ export function RedistributionPage() {
                               theme.pillText,
                             )}
                           >
-                            <Key className="size-3.5" aria-hidden="true" />
+                            <Key className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                             <span>Token Serah Terima Kurir</span>
                           </div>
-                          <div className="mt-0.5 font-mono text-lg font-bold tracking-widest text-ink">
+                          <div className="mt-0.5 font-mono text-lg font-semibold tracking-widest text-[#06076A]">
                             {req.delivery.handover_token}
                           </div>
                         </div>
@@ -1212,11 +1223,11 @@ export function RedistributionPage() {
                               variant="outline"
                               onClick={() => setSbbkTarget(req)}
                               className={cn(
-                                'min-h-[44px] flex-1 rounded-full border-slate-200 bg-white px-4 text-xs font-semibold text-ink sm:flex-initial',
+                                'min-h-[44px] flex-1 rounded-xl border-[#DCE6FA] bg-[#FDFEFE] px-4 text-xs font-semibold text-[#06076A] sm:flex-initial',
                                 theme.outlineHover,
                               )}
                             >
-                              <Printer data-icon="inline-start" aria-hidden="true" />
+                              <Printer data-icon="inline-start" strokeWidth={1.5} aria-hidden="true" />
                               <span>Cetak SBBK</span>
                             </Button>
                           )}
@@ -1231,9 +1242,9 @@ export function RedistributionPage() {
                                   setCancelReason('')
                                   setCancelTarget(req)
                                 }}
-                                className="min-h-[44px] flex-1 rounded-full px-4 text-xs font-semibold sm:flex-initial"
+                                className="min-h-[44px] flex-1 rounded-xl px-4 text-xs font-semibold sm:flex-initial"
                               >
-                                <Ban data-icon="inline-start" aria-hidden="true" />
+                                <Ban data-icon="inline-start" strokeWidth={1.5} aria-hidden="true" />
                                 <span>Batalkan</span>
                               </Button>
                             )}
@@ -1267,16 +1278,18 @@ export function RedistributionPage() {
           <div className="flex flex-col gap-5">
             <div
               className={cn(
-                'flex items-center justify-between rounded-2xl border p-4',
+                'flex items-center justify-between rounded-xl border p-4',
                 theme.pillBg,
                 theme.pillBorder,
               )}
             >
               <div>
-                <div className={cn('text-xs font-bold', theme.pillText)}>Skor Kecocokan Akhir</div>
-                <div className="text-xs text-ink-muted">Kalkulasi deterministik 4 kriteria</div>
+                <div className={cn('text-xs font-semibold', theme.pillText)}>
+                  Skor Kecocokan Akhir
+                </div>
+                <div className="text-xs text-[#504B66]">Kalkulasi deterministik 4 kriteria</div>
               </div>
-              <div className="font-mono text-2xl font-extrabold text-ink">
+              <div className="font-mono text-2xl font-semibold text-[#06076A]">
                 {selectedRec.finalScore}/100
               </div>
             </div>
@@ -1308,21 +1321,21 @@ export function RedistributionPage() {
               />
             </div>
 
-            <div className="rounded-2xl bg-mist p-3.5 text-sm leading-relaxed text-ink">
+            <div className="rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-3.5 text-sm leading-relaxed text-[#06076A]">
               {selectedRec.justificationText}
             </div>
 
             <Accordion
               type="single"
               collapsible
-              className="rounded-2xl border border-slate-200/80 px-3.5"
+              className="rounded-xl border border-[#DCE6FA] px-3.5"
             >
               <AccordionItem value="formula" className="border-b-0">
-                <AccordionTrigger className="text-xs font-semibold text-ink">
+                <AccordionTrigger className="text-xs font-semibold text-[#06076A]">
                   Lihat Parameter &amp; Rumus MCDS
                 </AccordionTrigger>
-                <AccordionContent className="flex flex-col gap-2 text-xs text-ink-muted">
-                  <div className="font-mono text-[11px] text-ink">
+                <AccordionContent className="flex flex-col gap-2 text-xs text-[#504B66]">
+                  <div className="font-mono text-[11px] text-[#06076A]">
                     Skor = 0.35(Urgensi) + 0.30(Kedaluwarsa) + 0.20(Surplus) + 0.15(Jarak)
                   </div>
                   <p>
@@ -1333,10 +1346,10 @@ export function RedistributionPage() {
               </AccordionItem>
             </Accordion>
 
-            <div className="flex flex-col gap-2 border-t border-slate-100 pt-4">
+            <div className="flex flex-col gap-2 border-t border-[#DCE6FA]/70 pt-4">
               <label
                 htmlFor="req-qty-input"
-                className="block text-sm font-medium text-ink"
+                className="block text-sm font-medium text-[#06076A]"
               >
                 Jumlah Pengajuan ({selectedRec.medicine.unit})
               </label>
@@ -1347,18 +1360,21 @@ export function RedistributionPage() {
                 max={selectedRec.maxDonatableQty}
                 value={requestQty}
                 onChange={(e) => setRequestQty(Number(e.target.value))}
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 font-mono text-sm text-ink focus:border-ink"
+                className={cn(
+                  'min-h-[44px] w-full rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] px-3 font-mono text-sm text-[#06076A]',
+                  theme.inputFocus,
+                )}
               />
-              <p className="text-xs text-ink-muted">
+              <p className="text-xs text-[#64748B]">
                 Maksimal aman didonorkan (menjaga buffer 14 hari donor):{' '}
-                <strong className="font-mono text-ink">
+                <strong className="font-mono text-[#06076A]">
                   {selectedRec.maxDonatableQty} {selectedRec.medicine.unit}
                 </strong>
               </p>
             </div>
 
             <Button
-              className={cn('min-h-[48px] w-full rounded-full font-semibold', theme.solidBtn)}
+              className={cn('min-h-[48px] w-full rounded-xl font-semibold', theme.solidBtn)}
               disabled={
                 createRequestMutation.isPending ||
                 requestQty <= 0 ||
@@ -1402,7 +1418,7 @@ export function RedistributionPage() {
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="approve-qty-input"
-                  className="block text-sm font-medium text-ink"
+                  className="block text-sm font-medium text-[#06076A]"
                 >
                   Jumlah Disetujui (maksimal {respondTarget.requested_qty}{' '}
                   {respondTarget.medicine?.unit})
@@ -1414,9 +1430,12 @@ export function RedistributionPage() {
                   max={respondTarget.requested_qty}
                   value={approvedQty}
                   onChange={(e) => setApprovedQty(Number(e.target.value))}
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 font-mono text-sm text-ink focus:border-ink"
+                  className={cn(
+                    'min-h-[44px] w-full rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] px-3 font-mono text-sm text-[#06076A]',
+                    theme.inputFocus,
+                  )}
                 />
-                <p className="text-xs text-ink-muted">
+                <p className="text-xs text-[#64748B]">
                   Jika menyetujui sebagian, selisih stok terkunci akan langsung dikembalikan ke
                   status tersedia.
                 </p>
@@ -1425,7 +1444,7 @@ export function RedistributionPage() {
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="reject-reason-input"
-                  className="block text-sm font-medium text-ink"
+                  className="block text-sm font-medium text-[#06076A]"
                 >
                   Alasan Penolakan Wajib
                 </label>
@@ -1434,24 +1453,27 @@ export function RedistributionPage() {
                   rows={3}
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  placeholder="Contoh: Terjadi lonjakan kasus ISPA mendadak di kecamatan kami."
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-ink placeholder:text-ink-muted focus:border-ink"
+                  placeholder="Terjadi lonjakan kebutuhan mendadak di unit kami."
+                  className={cn(
+                    'w-full rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] p-3 text-sm text-[#06076A] placeholder:text-[#64748B]',
+                    theme.inputFocus,
+                  )}
                 />
               </div>
             )}
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+            <div className="flex justify-end gap-2 border-t border-[#DCE6FA]/70 pt-4">
               <Button
                 variant="outline"
                 onClick={() => setRespondTarget(null)}
-                className="min-h-[44px] rounded-full border-slate-300 px-4 text-ink hover:bg-mist"
+                className="min-h-[44px] rounded-xl border-[#DCE6FA] px-4 text-[#06076A] hover:bg-[#F6F8FC]"
               >
                 Batal
               </Button>
               {respondMode === 'approve' ? (
                 <Button
                   className={cn(
-                    'min-h-[44px] rounded-full px-5 font-semibold',
+                    'min-h-[44px] rounded-xl px-5 font-semibold',
                     theme.solidBtn,
                   )}
                   disabled={
@@ -1473,7 +1495,7 @@ export function RedistributionPage() {
               ) : (
                 <Button
                   variant="danger"
-                  className="min-h-[44px] rounded-full px-5"
+                  className="min-h-[44px] rounded-xl px-5"
                   disabled={
                     respondMutation.isPending || rejectionReason.trim().length < 5
                   }
@@ -1503,25 +1525,25 @@ export function RedistributionPage() {
         title="Surat Bukti Barang Keluar (SBBK)"
         description={
           sbbkTarget
-            ? `Dokumen serah terima resmi ${sbbkTarget.request_code} antar-Puskesmas.`
+            ? `Dokumen serah terima resmi ${sbbkTarget.request_code} antar-Puskesmas`
             : ''
         }
         maxWidthClass="max-w-2xl"
       >
         {sbbkTarget && (
           <div className="flex flex-col gap-4">
-            <div className="sbbk-print-sheet flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div className="sbbk-print-sheet flex flex-col gap-4 rounded-2xl border border-[#DCE6FA] bg-white p-4 sm:p-5">
               {/* Kop Surat Bukti */}
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3.5">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#DCE6FA] pb-3.5">
                 <div>
-                  <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                    PALUNG-OS &middot; DINAS KESEHATAN KOTA SEMARANG
+                  <div className="font-mono text-xs font-medium text-[#64748B]">
+                    PALUNG-OS &middot; Dinas Kesehatan Kota Semarang
                   </div>
-                  <h3 className="mt-0.5 font-heading text-base font-bold text-ink sm:text-lg">
+                  <h3 className="mt-0.5 font-heading text-base font-semibold text-[#06076A] sm:text-lg">
                     SURAT BUKTI BARANG KELUAR (SBBK)
                   </h3>
-                  <div className="mt-1 font-mono text-xs text-ink-muted">
-                    No. Referensi: <strong className="text-ink">{sbbkTarget.request_code}</strong>{' '}
+                  <div className="mt-1 font-mono text-xs text-[#504B66]">
+                    No. Referensi: <strong className="text-[#06076A]">{sbbkTarget.request_code}</strong>{' '}
                     &middot; Terbit {formatDateTimeID(sbbkTarget.updated_at || sbbkTarget.created_at)}
                   </div>
                 </div>
@@ -1530,60 +1552,60 @@ export function RedistributionPage() {
 
               {/* Identitas Donor & Penerima */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                <div className="rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-3">
+                  <div className="font-mono text-[11px] font-medium text-[#64748B]">
                     Puskesmas Donor (Pengirim)
                   </div>
-                  <div className="mt-1 font-heading text-sm font-bold text-ink">
+                  <div className="mt-1 font-heading text-sm font-semibold text-[#06076A]">
                     {sbbkTarget.donor?.name || '-'}
                   </div>
-                  <div className="font-mono text-xs text-ink-muted">
+                  <div className="font-mono text-xs text-[#504B66]">
                     {sbbkTarget.donor?.code} &middot; {sbbkTarget.donor?.district}
                   </div>
-                  <div className="mt-0.5 text-xs text-ink-muted">{sbbkTarget.donor?.address}</div>
+                  <div className="mt-0.5 text-xs text-[#64748B]">{sbbkTarget.donor?.address}</div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                <div className="rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-3">
+                  <div className="font-mono text-[11px] font-medium text-[#64748B]">
                     Puskesmas Penerima (Tujuan)
                   </div>
-                  <div className="mt-1 font-heading text-sm font-bold text-ink">
+                  <div className="mt-1 font-heading text-sm font-semibold text-[#06076A]">
                     {sbbkTarget.receiver?.name || '-'}
                   </div>
-                  <div className="font-mono text-xs text-ink-muted">
+                  <div className="font-mono text-xs text-[#504B66]">
                     {sbbkTarget.receiver?.code} &middot; {sbbkTarget.receiver?.district}
                   </div>
-                  <div className="mt-0.5 text-xs text-ink-muted">
+                  <div className="mt-0.5 text-xs text-[#64748B]">
                     {sbbkTarget.receiver?.address}
                   </div>
                 </div>
               </div>
 
               {/* Detail Barang & Parameter */}
-              <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-[#DCE6FA] bg-white p-3.5 text-xs sm:grid-cols-2">
                 <div>
-                  <div className="text-ink-muted">Nama Obat &amp; Kekuatan</div>
-                  <div className="mt-0.5 font-semibold text-ink">
+                  <div className="text-[#64748B]">Nama Obat &amp; Kekuatan</div>
+                  <div className="mt-0.5 font-semibold text-[#06076A]">
                     {sbbkTarget.medicine?.generic_name} {sbbkTarget.medicine?.strength}
                   </div>
                 </div>
                 <div>
-                  <div className="text-ink-muted">Nomor Batch &amp; Kedaluwarsa</div>
-                  <div className="mt-0.5 font-mono font-semibold text-ink">
+                  <div className="text-[#64748B]">Nomor Batch &amp; Kedaluwarsa</div>
+                  <div className="mt-0.5 font-mono font-semibold text-[#06076A]">
                     {sbbkTarget.batch?.batch_number || '-'} &middot; ED{' '}
                     {sbbkTarget.batch?.expiry_date || '-'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-ink-muted">Jumlah Disetujui / Dikirim</div>
-                  <div className="mt-0.5 font-mono text-sm font-bold text-ink">
+                  <div className="text-[#64748B]">Jumlah Disetujui / Dikirim</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-[#06076A]">
                     {sbbkTarget.approved_qty ?? sbbkTarget.requested_qty}{' '}
                     {sbbkTarget.medicine?.unit}
                   </div>
                 </div>
                 <div>
-                  <div className="text-ink-muted">Skor MCDS &amp; Penanganan</div>
-                  <div className="mt-0.5 font-mono font-semibold text-ink">
+                  <div className="text-[#64748B]">Skor MCDS &amp; Penanganan</div>
+                  <div className="mt-0.5 font-mono font-semibold text-[#06076A]">
                     Skor {sbbkTarget.recommendation_score ?? sbbkTarget.mcds_score ?? '-'} &middot;{' '}
                     {sbbkTarget.medicine?.storage_condition === 'cold_chain_2_8c'
                       ? 'Cold Chain 2-8C'
@@ -1603,8 +1625,8 @@ export function RedistributionPage() {
               >
                 {sbbkTarget.status === 'completed' ? (
                   <div className="font-medium">
-                    <span className="font-mono font-bold">VERIFIKASI TOKEN 6-DIGIT SAH</span> &middot;
-                    Diterima pada{' '}
+                    <span className="font-mono font-semibold">VERIFIKASI TOKEN 6-DIGIT SAH</span>{' '}
+                    &middot; Diterima pada{' '}
                     <span className="font-mono">
                       {formatDateTimeID(
                         sbbkTarget.delivery?.delivered_at || sbbkTarget.updated_at,
@@ -1614,7 +1636,7 @@ export function RedistributionPage() {
                 ) : (
                   <div className="font-medium">
                     Token Serah Terima Kurir:{' '}
-                    <span className="font-mono font-bold tracking-wider">
+                    <span className="font-mono font-semibold tracking-wider">
                       {sbbkTarget.delivery?.handover_token || '-'}
                     </span>{' '}
                     (menunggu konfirmasi penerima di lokasi tujuan).
@@ -1623,43 +1645,43 @@ export function RedistributionPage() {
               </div>
 
               {/* Blok Tanda Tangan */}
-              <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 text-center text-xs sm:grid-cols-3">
-                <div className="flex flex-col justify-between gap-8 rounded-xl border border-dashed border-slate-300 p-3">
-                  <span className="font-semibold text-ink-muted">Apoteker Donor</span>
-                  <div className="border-t border-slate-200 pt-1.5 font-medium text-ink">
+              <div className="grid grid-cols-1 gap-4 border-t border-[#DCE6FA] pt-4 text-center text-xs sm:grid-cols-3">
+                <div className="flex flex-col justify-between gap-8 rounded-xl border border-dashed border-[#CBD5E1] p-3">
+                  <span className="font-medium text-[#64748B]">Apoteker Donor</span>
+                  <div className="border-t border-[#DCE6FA] pt-1.5 font-medium text-[#06076A]">
                     {sbbkTarget.approved_by_name || 'Apoteker Donor'}
                   </div>
                 </div>
-                <div className="flex flex-col justify-between gap-8 rounded-xl border border-dashed border-slate-300 p-3">
-                  <span className="font-semibold text-ink-muted">Kurir Logistik</span>
-                  <div className="border-t border-slate-200 pt-1.5 font-medium text-ink">
+                <div className="flex flex-col justify-between gap-8 rounded-xl border border-dashed border-[#CBD5E1] p-3">
+                  <span className="font-medium text-[#64748B]">Kurir Logistik</span>
+                  <div className="border-t border-[#DCE6FA] pt-1.5 font-medium text-[#06076A]">
                     {sbbkTarget.courier?.name || 'Petugas Logistik'}
                   </div>
                 </div>
-                <div className="flex flex-col justify-between gap-8 rounded-xl border border-dashed border-slate-300 p-3">
-                  <span className="font-semibold text-ink-muted">Apoteker Penerima</span>
-                  <div className="border-t border-slate-200 pt-1.5 font-medium text-ink">
+                <div className="flex flex-col justify-between gap-8 rounded-xl border border-dashed border-[#CBD5E1] p-3">
+                  <span className="font-medium text-[#64748B]">Apoteker Penerima</span>
+                  <div className="border-t border-[#DCE6FA] pt-1.5 font-medium text-[#06076A]">
                     {sbbkTarget.requested_by_name || 'Apoteker Penerima'}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="no-print flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="no-print flex flex-wrap justify-end gap-2 border-t border-[#DCE6FA]/70 pt-3">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setSbbkTarget(null)}
-                className="min-h-[44px] rounded-full px-4"
+                className="min-h-[44px] rounded-xl border-[#DCE6FA] px-4 text-[#06076A]"
               >
                 Tutup
               </Button>
               <Button
                 type="button"
                 onClick={() => window.print()}
-                className={cn('min-h-[44px] rounded-full px-5 font-semibold', theme.solidBtn)}
+                className={cn('min-h-[44px] rounded-xl px-5 font-semibold', theme.solidBtn)}
               >
-                <Printer data-icon="inline-start" aria-hidden="true" />
+                <Printer data-icon="inline-start" strokeWidth={1.5} aria-hidden="true" />
                 <span>Cetak / Simpan PDF</span>
               </Button>
             </div>
@@ -1685,13 +1707,13 @@ export function RedistributionPage() {
       >
         {cancelTarget && (
           <div className="flex flex-col gap-4">
-            <p className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-900">
+            <p className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-900">
               Pembatalan akan langsung melepaskan kunci stok sementara (reserved) pada{' '}
               <strong>{cancelTarget.donor?.name}</strong> dan dicatat permanen ke Audit Trail.
             </p>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="cancel-reason-input" className="block text-sm font-medium text-ink">
+              <label htmlFor="cancel-reason-input" className="block text-sm font-medium text-[#06076A]">
                 Alasan Pembatalan Wajib
               </label>
               <textarea
@@ -1699,13 +1721,16 @@ export function RedistributionPage() {
                 rows={3}
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="Contoh: Kebutuhan sudah terpenuhi dari pengiriman rutin gudang kota."
-                className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-ink placeholder:text-ink-muted focus:border-ink"
+                placeholder="Kebutuhan sudah terpenuhi dari pengiriman rutin gudang kota."
+                className={cn(
+                  'w-full rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] p-3 text-sm text-[#06076A] placeholder:text-[#64748B]',
+                  theme.inputFocus,
+                )}
               />
-              <span className="text-xs text-ink-muted">Minimal 5 karakter.</span>
+              <span className="text-xs text-[#64748B]">Minimal 5 karakter</span>
             </div>
 
-            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-[#DCE6FA]/70 pt-3">
               <Button
                 type="button"
                 variant="outline"
@@ -1713,7 +1738,7 @@ export function RedistributionPage() {
                   setCancelTarget(null)
                   setCancelReason('')
                 }}
-                className="min-h-[44px] rounded-full px-4"
+                className="min-h-[44px] rounded-xl border-[#DCE6FA] px-4 text-[#06076A]"
               >
                 Kembali
               </Button>
@@ -1727,7 +1752,7 @@ export function RedistributionPage() {
                     reason: cancelReason,
                   })
                 }
-                className="min-h-[44px] rounded-full px-5 font-semibold"
+                className="min-h-[44px] rounded-xl px-5 font-semibold"
               >
                 {cancelMutation.isPending ? 'Membatalkan...' : 'Konfirmasi Batalkan'}
               </Button>

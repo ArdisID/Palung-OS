@@ -25,7 +25,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator'
 import { UserAvatar } from '@/components/ui/UserAvatar'
 import { ROLE_LABELS } from '@/layouts/navigationConfig'
-import { AVATAR_THEMES } from '@/lib/avatarThemes'
+import { AVATAR_THEMES, resolveAvatarThemeId } from '@/lib/avatarThemes'
 import { authService, resetSimulationDb, USE_MOCK } from '@/lib/serviceAdapter'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -105,7 +105,7 @@ export function AccountMenu() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url || null)
-  const [avatarTheme, setAvatarTheme] = useState(user?.avatar_theme || 'ink_lime')
+  const [avatarTheme, setAvatarTheme] = useState(resolveAvatarThemeId(user?.avatar_theme))
 
   const {
     control,
@@ -151,7 +151,7 @@ export function AccountMenu() {
   function openEditModal() {
     setMenuOpen(false)
     setAvatarUrl(user?.avatar_url || null)
-    setAvatarTheme(user?.avatar_theme || 'ink_lime')
+    setAvatarTheme(resolveAvatarThemeId(user?.avatar_theme))
     reset({
       name: user?.name || '',
       title: user?.title || '',
@@ -283,9 +283,9 @@ export function AccountMenu() {
             <Button
               variant="outline"
               onClick={openEditModal}
-              className="min-h-[44px] w-full justify-start rounded-2xl border-slate-200 bg-mist/60 px-3.5 text-xs font-semibold text-ink hover:bg-lime hover:border-lime-border"
+              className="min-h-[44px] w-full justify-start rounded-2xl border-[#DCE6FA] bg-[#F8FAFE] px-3.5 text-xs font-semibold text-[#06076A] hover:border-[#BFDBFE] hover:bg-[#EFF4FF] hover:text-[#002CF3]"
             >
-              <UserCog className="size-4 text-brand-700" aria-hidden="true" />
+              <UserCog className="size-4 text-[#002CF3]" strokeWidth={1.5} aria-hidden="true" />
               <span>Edit Profil &amp; Avatar</span>
             </Button>
 
@@ -360,8 +360,8 @@ export function AccountMenu() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800">
-                <Camera className="size-4 text-lime" aria-hidden="true" />
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#002CF3] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#06076A]">
+                <Camera className="size-4 text-white" strokeWidth={1.5} aria-hidden="true" />
                 <span>Unggah Foto Profil</span>
                 <input
                   type="file"
@@ -405,16 +405,15 @@ export function AccountMenu() {
                         className={cn(
                           'flex size-11 items-center justify-center rounded-full border-2 transition-transform',
                           theme.swatchClass,
-                          selected ? 'scale-105 ring-2 ring-ink ring-offset-2' : 'opacity-85 hover:opacity-100',
+                          selected
+                            ? 'scale-105 ring-2 ring-[#002CF3] ring-offset-2'
+                            : 'opacity-85 hover:opacity-100',
                         )}
                       >
                         {selected && (
                           <Check
-                            className={cn(
-                              'size-4',
-                              theme.id === 'lime_ink' ? 'text-ink' : 'text-white',
-                            )}
-                            strokeWidth={3}
+                            className="size-4 text-white"
+                            strokeWidth={2.5}
                             aria-hidden="true"
                           />
                         )}

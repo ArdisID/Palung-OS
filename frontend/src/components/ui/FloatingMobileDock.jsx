@@ -4,40 +4,40 @@ import { cn } from '@/lib/utils'
 
 const DOCK_TONES = {
   apoteker: {
-    activeCircle: 'border border-[#BEEB3E] bg-[#D4FF54]',
-    activeIcon: 'text-[#0F172A]',
-    activeLabel: 'font-semibold text-[#0F172A]',
-    inactiveIcon: 'text-slate-500 group-hover:text-[#0F172A]',
-    inactiveLabel: 'font-medium text-slate-500 group-hover:text-[#0F172A]',
-    badge: 'border border-white bg-red-600 text-white',
-    focusRing: 'focus-visible:ring-[#0F172A]',
+    activeCircle: 'border border-[#0F766E] bg-[#0F766E] shadow-[0_8px_20px_rgba(15,118,110,0.26)]',
+    activeIcon: 'text-white',
+    activeLabel: 'font-semibold text-[#06076A]',
+    inactiveIcon: 'text-[#504B66] group-hover:text-[#06076A]',
+    inactiveLabel: 'font-medium text-[#504B66] group-hover:text-[#06076A]',
+    badge: 'border border-white bg-[#B91C1C] text-white',
+    focusRing: 'focus-visible:ring-[#002CF3]',
   },
   apoteker_surplus: {
-    activeCircle: 'border border-[#7DD3FC] bg-[#BAE6FD]',
-    activeIcon: 'text-[#0F172A]',
-    activeLabel: 'font-semibold text-[#0F172A]',
-    inactiveIcon: 'text-slate-500 group-hover:text-[#0F172A]',
-    inactiveLabel: 'font-medium text-slate-500 group-hover:text-[#0F172A]',
-    badge: 'border border-white bg-red-600 text-white',
-    focusRing: 'focus-visible:ring-[#0F172A]',
+    activeCircle: 'border border-[#0284C7] bg-[#0284C7] shadow-[0_8px_20px_rgba(2,132,199,0.26)]',
+    activeIcon: 'text-white',
+    activeLabel: 'font-semibold text-[#06076A]',
+    inactiveIcon: 'text-[#504B66] group-hover:text-[#06076A]',
+    inactiveLabel: 'font-medium text-[#504B66] group-hover:text-[#06076A]',
+    badge: 'border border-white bg-[#B91C1C] text-white',
+    focusRing: 'focus-visible:ring-[#002CF3]',
   },
   dinkes: {
-    activeCircle: 'border border-indigo-500 bg-[#4F46E5]',
+    activeCircle: 'border border-[#002CF3] bg-[#002CF3] shadow-[0_8px_20px_rgba(0,44,243,0.28)]',
     activeIcon: 'text-white',
-    activeLabel: 'font-semibold text-[#0F172A]',
-    inactiveIcon: 'text-slate-500 group-hover:text-[#0F172A]',
-    inactiveLabel: 'font-medium text-slate-500 group-hover:text-[#0F172A]',
-    badge: 'border border-white bg-red-600 text-white',
-    focusRing: 'focus-visible:ring-indigo-600',
+    activeLabel: 'font-semibold text-[#06076A]',
+    inactiveIcon: 'text-[#504B66] group-hover:text-[#06076A]',
+    inactiveLabel: 'font-medium text-[#504B66] group-hover:text-[#06076A]',
+    badge: 'border border-white bg-[#B91C1C] text-white',
+    focusRing: 'focus-visible:ring-[#002CF3]',
   },
   kurir: {
-    activeCircle: 'border border-[#0B1120] bg-[#0B1120]',
-    activeIcon: 'text-[#D4FF54]',
-    activeLabel: 'font-semibold text-[#0F172A]',
-    inactiveIcon: 'text-slate-500 group-hover:text-[#0F172A]',
-    inactiveLabel: 'font-medium text-slate-500 group-hover:text-[#0F172A]',
-    badge: 'border border-white bg-red-600 text-white',
-    focusRing: 'focus-visible:ring-[#0F172A]',
+    activeCircle: 'border border-[#002CF3] bg-[#002CF3] shadow-[0_8px_20px_rgba(0,44,243,0.28)]',
+    activeIcon: 'text-white',
+    activeLabel: 'font-semibold text-[#06076A]',
+    inactiveIcon: 'text-[#504B66] group-hover:text-[#06076A]',
+    inactiveLabel: 'font-medium text-[#504B66] group-hover:text-[#06076A]',
+    badge: 'border border-white bg-[#06076A] text-white',
+    focusRing: 'focus-visible:ring-[#002CF3]',
   },
 }
 
@@ -110,14 +110,14 @@ export function FloatingMobileDock({
         aria-hidden="true"
         viewBox="0 0 360 64"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_10px_28px_rgba(15,23,42,0.10)]"
+        className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_10px_28px_rgba(6,7,106,0.08)]"
       >
         <motion.path
           initial={false}
           animate={{ d: buildNotchPath(cx) }}
           transition={notchTransition}
-          fill="#FFFFFF"
-          stroke="#E2E8F0"
+          fill="#FDFEFE"
+          stroke="#DCE6FA"
           strokeWidth="1"
         />
       </svg>

@@ -4,15 +4,11 @@ import {
   KeyRound,
   MapPin,
   Navigation,
-  Package,
   Phone,
-  Route,
-  Snowflake,
   Truck,
 } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/Button'
 import {
   Card,
@@ -33,38 +29,36 @@ const CommandCenterMap = lazy(() => import('@/features/dashboard/CommandCenterMa
 
 function CourierTasksSkeleton() {
   return (
-    <div role="status" aria-live="polite" className="flex flex-col gap-5">
+    <div role="status" aria-live="polite" className="flex flex-col gap-6">
       <span className="sr-only">Memuat daftar tugas pengantaran...</span>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-7 w-64" />
           <Skeleton className="h-4 w-80 max-w-full" />
         </div>
-        <Skeleton className="h-9 w-36 rounded-full" />
+        <Skeleton className="h-9 w-40 rounded-full" />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         {[1, 2, 3].map((idx) => (
-          <Card key={idx} className="rounded-3xl">
-            <CardContent className="flex items-center justify-between gap-3 p-5">
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-3.5 w-24" />
-                <Skeleton className="h-7 w-16" />
-              </div>
-              <Skeleton className="h-12 w-20 rounded-xl" />
+          <Card key={idx} className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs">
+            <CardContent className="flex flex-col gap-2.5 p-5">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-7 w-16" />
+              <Skeleton className="h-4 w-32" />
             </CardContent>
           </Card>
         ))}
       </div>
-      <div className="grid gap-5 lg:grid-cols-12">
-        <Card className="rounded-3xl lg:col-span-7">
+      <div className="grid gap-6 lg:grid-cols-12">
+        <Card className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs lg:col-span-7">
           <CardContent className="flex flex-col gap-4 p-5">
-            <Skeleton className="h-40 w-full rounded-2xl" />
+            <Skeleton className="h-44 w-full rounded-xl" />
             <Skeleton className="h-12 w-full rounded-full" />
           </CardContent>
         </Card>
-        <Card className="rounded-3xl lg:col-span-5">
+        <Card className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs lg:col-span-5">
           <CardContent className="p-5">
-            <Skeleton className="h-72 w-full rounded-2xl" />
+            <Skeleton className="h-72 w-full rounded-xl" />
           </CardContent>
         </Card>
       </div>
@@ -73,7 +67,7 @@ function CourierTasksSkeleton() {
 }
 
 /**
- * Pure SVG segmented radial gauge displaying real manifest completion ratio.
+ * Pure SVG segmented radial gauge displaying manifest completion ratio.
  */
 function SegmentedCompletionGauge({ completedCount, totalCount, activeCount }) {
   const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
@@ -84,7 +78,7 @@ function SegmentedCompletionGauge({ completedCount, totalCount, activeCount }) {
   const cy = 64
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-4">
       <div className="relative flex size-32 items-center justify-center">
         <svg viewBox="0 0 128 128" className="size-full" aria-hidden="true">
           {Array.from({ length: segments }).map((_, idx) => {
@@ -102,7 +96,7 @@ function SegmentedCompletionGauge({ completedCount, totalCount, activeCount }) {
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke={isFilled ? '#0F766E' : '#E2E8F0'}
+                stroke={isFilled ? '#002CF3' : '#DCE6FA'}
                 strokeWidth="4.5"
                 strokeLinecap="round"
               />
@@ -110,68 +104,28 @@ function SegmentedCompletionGauge({ completedCount, totalCount, activeCount }) {
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="font-heading text-2xl font-bold tabular-nums tracking-tight text-ink">
+          <span className="font-heading text-2xl font-semibold tabular-nums tracking-tight text-[#06076A]">
             {pct}%
           </span>
-          <span className="text-[11px] font-medium text-ink-muted">Selesai</span>
+          <span className="text-xs font-medium text-[#64748B]">Selesai</span>
         </div>
       </div>
 
       <div className="grid w-full grid-cols-2 gap-2 text-center text-xs">
-        <div className="rounded-xl bg-mist px-2.5 py-2">
-          <div className="font-mono text-sm font-bold tabular-nums text-brand-700">
+        <div className="rounded-xl border border-[#DCE6FA] bg-[#F8FAFE] px-3 py-2">
+          <div className="font-mono text-sm font-semibold tabular-nums text-[#0F766E]">
             {completedCount}
           </div>
-          <div className="text-[11px] text-ink-muted">Terkirim</div>
+          <div className="text-xs text-[#64748B]">Terkirim</div>
         </div>
-        <div className="rounded-xl bg-mist px-2.5 py-2">
-          <div className="font-mono text-sm font-bold tabular-nums text-ink">{activeCount}</div>
-          <div className="text-[11px] text-ink-muted">Berjalan</div>
+        <div className="rounded-xl border border-[#DCE6FA] bg-[#F8FAFE] px-3 py-2">
+          <div className="font-mono text-sm font-semibold tabular-nums text-[#06076A]">
+            {activeCount}
+          </div>
+          <div className="text-xs text-[#64748B]">Berjalan</div>
         </div>
       </div>
     </div>
-  )
-}
-
-/**
- * Pure SVG stepped route dot graph displaying distance progression across deliveries.
- */
-function RouteDistanceDots({ distances }) {
-  const width = 96
-  const height = 42
-  const pad = 6
-  const safeVals = distances.length >= 2 ? distances : [distances[0] || 2.1, distances[0] || 4.0]
-  const max = Math.max(...safeVals, 1)
-
-  const coords = safeVals.map((val, idx) => {
-    const x = pad + (idx / (safeVals.length - 1)) * (width - pad * 2)
-    const y = height - pad - (val / max) * (height - pad * 2)
-    return [Number(x.toFixed(1)), Number(y.toFixed(1))]
-  })
-  const points = coords.map(([x, y]) => `${x},${y}`).join(' ')
-
-  return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="h-11 w-24 shrink-0" aria-hidden="true">
-      <line x1={pad} y1={12} x2={width - pad} y2={12} stroke="#E2E8F0" strokeDasharray="2 2" />
-      <line x1={pad} y1={28} x2={width - pad} y2={28} stroke="#E2E8F0" strokeDasharray="2 2" />
-      <polyline
-        fill="none"
-        stroke="#0F766E"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        points={points}
-      />
-      {coords.map(([cx, cy], idx) => (
-        <circle
-          key={idx}
-          cx={cx}
-          cy={cy}
-          r={idx === coords.length - 1 ? 3.5 : 2.5}
-          fill={idx === coords.length - 1 ? '#0B1120' : '#0F766E'}
-        />
-      ))}
-    </svg>
   )
 }
 
@@ -214,62 +168,60 @@ function DeliveryRouteCard({ item, mapFacilities, onFocusFacility }) {
 
   return (
     <div className="grid gap-4 md:grid-cols-12">
-      {/* Electric Lime-Mint Route Spotlight Card (matching Dropify center route visual) */}
-      <div className="flex flex-col justify-between gap-3.5 rounded-2xl border border-lime-border bg-lime p-4 text-ink md:col-span-5">
-        <div className="flex items-center justify-between gap-1.5">
-          <span className="whitespace-nowrap font-mono text-[11px] font-bold">
+      {/* Corridor Route Spotlight */}
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#DCE6FA] border-l-[3px] border-l-[#002CF3] bg-[#F8FAFE] p-4 md:col-span-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="whitespace-nowrap font-mono text-xs font-medium text-[#06076A]">
             {donorFac?.code || 'DONOR'}
           </span>
           <div className="flex min-w-[36px] flex-1 items-center justify-center" aria-hidden="true">
-            <div className="h-px flex-1 border-t-2 border-dashed border-ink/40" />
-            <div className="mx-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-lime">
-              <Truck className="size-3.5" />
+            <div className="h-px flex-1 border-t-2 border-dashed border-[#BFDBFE]" />
+            <div className="mx-1.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-[#002CF3] text-white">
+              <Truck className="size-4" strokeWidth={1.5} />
             </div>
-            <div className="h-px flex-1 border-t-2 border-dashed border-ink/40" />
+            <div className="h-px flex-1 border-t-2 border-dashed border-[#BFDBFE]" />
           </div>
-          <span className="whitespace-nowrap font-mono text-[11px] font-bold">
+          <span className="whitespace-nowrap font-mono text-xs font-medium text-[#06076A]">
             {receiverFac?.code || 'TUJUAN'}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => donorFac?.id && onFocusFacility(donorFac.id)}
-            className="min-h-[36px] flex-1 rounded-lg bg-ink/10 px-2.5 py-1.5 text-left text-[11px] font-bold text-ink transition-colors hover:bg-ink/15"
+            className="min-h-[44px] flex-1 rounded-lg border border-[#DCE6FA] bg-[#FDFEFE] px-3 py-2 text-left transition-colors hover:border-[#93C5FD] hover:bg-[#EFF4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002CF3]"
             title={item.donor?.name}
           >
-            <span className="block text-[9px] font-semibold uppercase tracking-wide text-ink/70">
-              Asal
+            <span className="block text-[11px] font-normal text-[#64748B]">Asal</span>
+            <span className="whitespace-nowrap text-xs font-semibold text-[#06076A]">
+              {item.donor?.name?.replace('Puskesmas ', '')}
             </span>
-            <span className="whitespace-nowrap">{item.donor?.name?.replace('Puskesmas ', '')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => receiverFac?.id && onFocusFacility(receiverFac.id)}
-            className="min-h-[36px] flex-1 rounded-lg bg-ink px-2.5 py-1.5 text-left text-[11px] font-bold text-white transition-colors hover:bg-slate-800"
+            className="min-h-[44px] flex-1 rounded-lg border border-[#002CF3] bg-[#002CF3] px-3 py-2 text-left text-white transition-colors hover:border-[#06076A] hover:bg-[#06076A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002CF3] focus-visible:ring-offset-1"
             title={item.receiver?.name}
           >
-            <span className="block text-[9px] font-semibold uppercase tracking-wide text-lime">
-              Tujuan
-            </span>
-            <span className="whitespace-nowrap">
+            <span className="block text-[11px] font-normal text-[#DBEAFE]">Tujuan</span>
+            <span className="whitespace-nowrap text-xs font-semibold text-white">
               {item.receiver?.name?.replace('Puskesmas ', '')}
             </span>
           </button>
         </div>
 
-        <div className="flex items-center justify-between border-t border-ink/15 pt-2.5 text-xs font-medium">
+        <div className="flex items-center justify-between border-t border-[#DCE6FA] pt-3 text-xs">
           <div>
-            <div className="text-[10px] uppercase tracking-wide text-ink/75">Jarak Tempuh</div>
-            <div className="font-mono text-sm font-bold tabular-nums">
+            <div className="text-[11px] text-[#64748B]">Jarak tempuh</div>
+            <div className="font-mono text-sm font-medium tabular-nums text-[#06076A]">
               {item.request?.distance_km ?? '-'} km
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] uppercase tracking-wide text-ink/75">Estimasi</div>
-            <div className="font-mono text-sm font-bold tabular-nums">
+            <div className="text-[11px] text-[#64748B]">Estimasi</div>
+            <div className="font-mono text-sm font-medium tabular-nums text-[#06076A]">
               ~{item.request?.estimated_minutes ?? '-'} mnt
             </div>
           </div>
@@ -277,8 +229,8 @@ function DeliveryRouteCard({ item, mapFacilities, onFocusFacility }) {
       </div>
 
       {/* 4-Step Delivery Timeline */}
-      <div className="flex flex-col justify-between gap-3 md:col-span-7">
-        <ol className="flex flex-col gap-2">
+      <div className="flex flex-col justify-between gap-4 md:col-span-7">
+        <ol className="flex flex-col gap-2.5">
           {steps.map((step) => (
             <li key={step.label} className="flex items-center justify-between gap-2 text-xs">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -287,20 +239,20 @@ function DeliveryRouteCard({ item, mapFacilities, onFocusFacility }) {
                   className={cn(
                     'flex size-5 shrink-0 items-center justify-center rounded-full border',
                     step.current
-                      ? 'border-ink bg-ink text-lime'
+                      ? 'border-[#002CF3] bg-[#002CF3] text-white'
                       : step.done
-                        ? 'border-brand-700 bg-teal-50 text-brand-700'
-                        : 'border-slate-300 bg-white text-slate-400',
+                        ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                        : 'border-[#DCE6FA] bg-[#FDFEFE] text-[#94A3B8]',
                   )}
                 >
                   <span
                     className={cn(
                       'size-1.5 rounded-full',
                       step.current
-                        ? 'bg-lime'
+                        ? 'bg-white'
                         : step.done
-                          ? 'bg-brand-700'
-                          : 'bg-slate-300',
+                          ? 'bg-[#0F766E]'
+                          : 'bg-[#CBD5E1]',
                     )}
                   />
                 </span>
@@ -308,30 +260,32 @@ function DeliveryRouteCard({ item, mapFacilities, onFocusFacility }) {
                   className={cn(
                     'truncate',
                     step.current
-                      ? 'font-bold text-ink'
+                      ? 'font-semibold text-[#06076A]'
                       : step.done
-                        ? 'font-medium text-ink'
-                        : 'text-ink-muted',
+                        ? 'font-medium text-[#06076A]'
+                        : 'text-[#64748B]',
                   )}
                 >
                   {step.label}
                 </span>
               </div>
-              <span className="max-w-[145px] truncate font-mono text-[11px] text-ink-muted">
+              <span className="max-w-[160px] truncate font-mono text-[11px] tabular-nums text-[#64748B]">
                 {step.detail}
               </span>
             </li>
           ))}
         </ol>
 
-        <div className="flex flex-col gap-1.5 rounded-xl bg-mist px-3 py-2.5">
-          <div className="flex items-center justify-between text-[11px] font-medium">
-            <span className="text-ink-muted">Progres Pengiriman</span>
-            <span className="font-mono font-bold text-ink">{progressPct}%</span>
+        <div className="flex flex-col gap-2 rounded-xl border border-[#DCE6FA] bg-[#F8FAFE] px-3 py-2.5">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span className="text-[#504B66]">Progres pengiriman</span>
+            <span className="font-mono font-semibold tabular-nums text-[#06076A]">
+              {progressPct}%
+            </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCE6FA]">
             <div
-              className="h-full rounded-full bg-brand-700 transition-all duration-200"
+              className="h-full rounded-full bg-[#002CF3] transition-[width] duration-200 ease-out"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -369,7 +323,7 @@ export function CourierTasksPage() {
       queryClient.invalidateQueries({ queryKey: ['courier-deliveries'] })
       queryClient.invalidateQueries({ queryKey: ['redistribution-requests'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard-map'] })
-      toast.success('Status diperbarui menjadi Dalam Perjalanan.')
+      toast.success('Status diperbarui menjadi Dalam Perjalanan')
     },
     onError: (err) => {
       toast.error(err.message || 'Gagal mencatat pengambilan barang.')
@@ -440,9 +394,6 @@ export function CourierTasksPage() {
     (sum, d) => sum + Number(d.request?.estimated_minutes || 0),
     0,
   )
-  const distanceSeries = allDeliveries
-    .map((d) => Number(d.request?.distance_km || 0))
-    .filter((v) => v > 0)
 
   const mapFacilities = mapQuery.data?.facilities || []
   const mapActiveRoutes = selectedDelivery
@@ -485,128 +436,89 @@ export function CourierTasksPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-[-0.02em] text-ink sm:text-[28px]">
+          <h1 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-[#06076A] sm:text-[28px]">
             Manifest Pengantaran Aktif
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-1 text-sm text-[#504B66]">
             Pastikan syarat suhu Cold Chain 2-8C terpenuhi dan tukar token 6-digit dengan Apoteker
             penerima saat tiba di tujuan.
           </p>
         </div>
 
-        <Badge variant="outline" className="rounded-full bg-white px-3.5 py-1.5 font-medium">
-          <span className="font-mono font-bold text-ink">{activeDeliveries.length}</span>
-          <span>Tugas Aktif</span>
-          <span>&middot;</span>
-          <span className="font-mono font-bold text-brand-700">{completedDeliveries.length}</span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#DCE6FA] bg-[#FDFEFE] px-3.5 py-2 text-xs font-medium text-[#504B66]">
+          <span className="font-mono font-semibold tabular-nums text-[#06076A]">
+            {activeDeliveries.length}
+          </span>
+          <span>Tugas aktif</span>
+          <span aria-hidden="true">&middot;</span>
+          <span className="font-mono font-semibold tabular-nums text-[#0F766E]">
+            {completedDeliveries.length}
+          </span>
           <span>Selesai</span>
-        </Badge>
+        </span>
       </div>
 
-      {/* Top 3 Dropify-Style Bento KPI Cards */}
+      {/* Top 3 Stat Cards */}
       <section aria-label="Ringkasan statistik kurir" className="grid gap-4 sm:grid-cols-3">
-        {/* KPI 1: Total Manifest + Mini Bar Visual */}
-        <Card className="rounded-3xl border-slate-200/80 bg-white shadow-card">
-          <CardContent className="flex items-end justify-between gap-3 p-5">
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium text-ink-muted">Total Manifest</span>
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-white">
-                  <Package className="size-4" aria-hidden="true" />
-                </span>
-                <span className="font-heading text-3xl font-bold tabular-nums tracking-tight text-ink">
-                  {allDeliveries.length}
-                </span>
-              </div>
-              <span className="text-[11px] font-medium text-ink-muted">
-                {activeDeliveries.length} berjalan &middot; {completedDeliveries.length} terkirim
-              </span>
+        <Card className="rounded-2xl border-[#DCE6FA] border-l-[3px] border-l-[#002CF3] bg-[#FDFEFE] shadow-xs">
+          <CardContent className="flex flex-col gap-2.5 p-5">
+            <span className="text-xs font-medium text-[#504B66]">Total manifest</span>
+            <div className="font-heading text-[28px] font-medium leading-none tabular-nums tracking-[-0.02em] text-[#06076A]">
+              {allDeliveries.length}
             </div>
-
-            <div className="flex h-12 items-end gap-1.5 pb-1" aria-hidden="true">
-              <span
-                className="w-2.5 rounded-t bg-slate-200"
-                style={{ height: `${Math.min(44, Math.max(12, allDeliveries.length * 10))}px` }}
-              />
-              <span
-                className="w-2.5 rounded-t bg-lime"
-                style={{ height: `${Math.min(44, Math.max(12, activeDeliveries.length * 18))}px` }}
-              />
-              <span
-                className="w-2.5 rounded-t bg-brand-700"
-                style={{
-                  height: `${Math.min(44, Math.max(12, completedDeliveries.length * 18))}px`,
-                }}
-              />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+              <span className="inline-flex items-center rounded-md border border-[#BFDBFE] bg-[#EFF4FF] px-2 py-0.5 font-mono font-medium tabular-nums text-[#002CF3]">
+                {activeDeliveries.length} berjalan
+              </span>
+              <span>{completedDeliveries.length} terkirim</span>
             </div>
           </CardContent>
         </Card>
 
-        {/* KPI 2: Cold Chain Supervision + Range Pill Bars */}
-        <Card className="rounded-3xl border-slate-200/80 bg-white shadow-card">
-          <CardContent className="flex items-end justify-between gap-3 p-5">
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium text-ink-muted">Muatan Cold Chain</span>
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-brand-700">
-                  <Snowflake className="size-4" aria-hidden="true" />
-                </span>
-                <span className="font-heading text-3xl font-bold tabular-nums tracking-tight text-ink">
-                  {coldChainActiveCount}
-                </span>
-              </div>
-              <span className="text-[11px] font-medium text-ink-muted">
-                Wajib Cool Box suhu 2-8C
-              </span>
+        <Card className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs">
+          <CardContent className="flex flex-col gap-2.5 p-5">
+            <span className="text-xs font-medium text-[#504B66]">Muatan Cold Chain</span>
+            <div
+              className={cn(
+                'font-heading text-[28px] font-medium leading-none tabular-nums tracking-[-0.02em]',
+                coldChainActiveCount > 0 ? 'text-[#0284C7]' : 'text-[#06076A]',
+              )}
+            >
+              {coldChainActiveCount}
             </div>
-
-            <div className="flex h-12 items-center gap-1.5 pb-1" aria-hidden="true">
-              {[24, 34, 28, 38, 30].map((h, i) => (
-                <div key={i} className="flex flex-col items-center">
-                  <span
-                    className={cn(
-                      'w-1.5 rounded-full',
-                      i < coldChainActiveCount + 2 ? 'bg-brand-700' : 'bg-slate-200',
-                    )}
-                    style={{ height: `${h}px` }}
-                  />
-                </div>
-              ))}
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+              <span className="inline-flex items-center rounded-md border border-[#BAE6FD] bg-[#F0F9FF] px-2 py-0.5 font-medium text-[#0369A1]">
+                Cool Box 2-8C
+              </span>
+              <span>Pengantaran aktif</span>
             </div>
           </CardContent>
         </Card>
 
-        {/* KPI 3: Active Route Distance + Stepped Route Dots */}
-        <Card className="rounded-3xl border-slate-200/80 bg-white shadow-card">
-          <CardContent className="flex items-end justify-between gap-3 p-5">
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium text-ink-muted">Jarak Rute Aktif</span>
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-ink">
-                  <Route className="size-4" aria-hidden="true" />
-                </span>
-                <span className="font-heading text-3xl font-bold tabular-nums tracking-tight text-ink">
-                  {totalActiveKm.toFixed(1)}
-                  <span className="ml-1 text-base font-semibold text-ink-muted">km</span>
-                </span>
-              </div>
-              <span className="text-[11px] font-medium text-ink-muted">
-                Estimasi total ~{totalActiveMinutes} menit
-              </span>
+        <Card className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs">
+          <CardContent className="flex flex-col gap-2.5 p-5">
+            <span className="text-xs font-medium text-[#504B66]">Jarak rute aktif</span>
+            <div className="font-heading text-[28px] font-medium leading-none tabular-nums tracking-[-0.02em] text-[#06076A]">
+              {totalActiveKm.toFixed(1)}
+              <span className="ml-1 text-sm font-normal text-[#64748B]">km</span>
             </div>
-
-            <RouteDistanceDots distances={distanceSeries} />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+              <span className="inline-flex items-center rounded-md border border-[#DCE6FA] bg-[#F6F8FC] px-2 py-0.5 font-mono font-medium tabular-nums text-[#504B66]">
+                ~{totalActiveMinutes} menit
+              </span>
+              <span>Estimasi koridor</span>
+            </div>
           </CardContent>
         </Card>
       </section>
 
-      {/* Main Content Area: Empty State vs 12-Col Dropify Bento */}
+      {/* Main Content Area: Empty State vs 12-Col Bento */}
       {activeDeliveries.length === 0 || !selectedDelivery ? (
-        <Card className="rounded-3xl border-slate-200/80 bg-white shadow-card">
+        <Card className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs">
           <CardContent className="p-6">
             <EmptyState
               title="Tidak ada pengantaran aktif saat ini"
@@ -615,10 +527,9 @@ export function CourierTasksPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-12">
-          {/* Left Bento Column (Order 1 on Mobile & Desktop -> Form/Action First for Field Couriers!) */}
-          <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
-            {/* Switcher if multiple active deliveries exist */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Left Column (Form/Action First for Field Couriers) */}
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
             {activeDeliveries.length > 1 && (
               <div
                 role="tablist"
@@ -638,14 +549,14 @@ export function CourierTasksPage() {
                         setFocusedFacilityId(null)
                       }}
                       className={cn(
-                        'inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors',
+                        'inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002CF3]',
                         isCurrent
-                          ? 'border-ink bg-ink text-white'
-                          : 'border-slate-200 bg-white text-ink hover:bg-mist',
+                          ? 'border-[#002CF3] bg-[#002CF3] font-semibold text-white'
+                          : 'border-[#DCE6FA] bg-[#FDFEFE] text-[#504B66] hover:border-[#93C5FD] hover:bg-[#EFF4FF] hover:text-[#06076A]',
                       )}
                     >
                       <span className="font-mono">{item.request?.request_code}</span>
-                      <span>&middot;</span>
+                      <span aria-hidden="true">&middot;</span>
                       <span>{item.medicine?.generic_name}</span>
                     </button>
                   )
@@ -654,23 +565,23 @@ export function CourierTasksPage() {
             )}
 
             {/* Spotlight Card: Route Info + 4-Step Timeline + Primary CTA */}
-            <Card className="rounded-3xl border-slate-200/80 bg-white shadow-card">
-              <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <Card className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs">
+              <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 border-b border-[#E8EFFC] pb-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="font-heading text-base font-bold text-ink">
+                  <CardTitle className="font-heading text-base font-semibold text-[#06076A]">
                     Info Pengiriman
                   </CardTitle>
-                  <span className="rounded-full bg-mist px-2.5 py-0.5 font-mono text-xs font-bold text-brand-700">
+                  <span className="rounded-md border border-[#DCE6FA] bg-[#F6F8FC] px-2.5 py-0.5 font-mono text-xs font-medium text-[#002CF3]">
                     {selectedDelivery.request?.request_code}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <WorkflowStatusBadge status={selectedDelivery.status} />
                   {selectedDelivery.requires_cold_chain && <ColdChainBadge />}
                 </div>
               </CardHeader>
 
-              <CardContent className="flex flex-col gap-5 pt-4">
+              <CardContent className="flex flex-col gap-5 pt-5">
                 <DeliveryRouteCard
                   item={selectedDelivery}
                   mapFacilities={mapFacilities}
@@ -681,12 +592,11 @@ export function CourierTasksPage() {
                   {selectedDelivery.status === 'assigned' ? (
                     <Button
                       size="lg"
-                      variant="ink"
-                      className="w-full rounded-full font-semibold"
+                      className="min-h-[48px] w-full rounded-full border-[#002CF3] bg-[#002CF3] font-medium text-white shadow-xs hover:border-[#06076A] hover:bg-[#06076A]"
                       disabled={pickupMutation.isPending}
                       onClick={() => pickupMutation.mutate(selectedDelivery.id)}
                     >
-                      <Truck className="size-4" aria-hidden="true" />
+                      <Truck className="size-4" strokeWidth={1.5} aria-hidden="true" />
                       <span>
                         {pickupMutation.isPending
                           ? 'Memperbarui Status...'
@@ -696,11 +606,10 @@ export function CourierTasksPage() {
                   ) : (
                     <Button
                       size="lg"
-                      variant="ink"
-                      className="w-full rounded-full font-semibold"
+                      className="min-h-[48px] w-full rounded-full border-[#002CF3] bg-[#002CF3] font-medium text-white shadow-xs hover:border-[#06076A] hover:bg-[#06076A]"
                       onClick={() => openHandoverModal(selectedDelivery)}
                     >
-                      <CheckCircle2 className="size-4 text-lime" aria-hidden="true" />
+                      <CheckCircle2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
                       <span>Input Token Serah Terima (6-Digit)</span>
                     </Button>
                   )}
@@ -708,60 +617,65 @@ export function CourierTasksPage() {
               </CardContent>
             </Card>
 
-            {/* Bento Sub-Row: Package Details + Radial Manifest Completion Gauge */}
+            {/* Sub-Row: Package Details + Radial Manifest Completion Gauge */}
             <div className="grid gap-4 sm:grid-cols-12">
-              {/* Package Details Card */}
-              <Card className="rounded-3xl border-slate-200/80 bg-white shadow-card sm:col-span-7">
+              <Card className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs sm:col-span-7">
                 <CardHeader className="pb-2">
-                  <CardTitle className="font-heading text-base font-bold text-ink">
+                  <CardTitle className="font-heading text-base font-semibold text-[#06076A]">
                     Detail Paket Obat
                   </CardTitle>
-                  <CardDescription className="text-xs text-ink-muted">
-                    Verifikasi fisik kemasan, batch, dan kontak tujuan.
+                  <CardDescription className="text-xs text-[#64748B]">
+                    Verifikasi fisik kemasan, batch, dan kontak tujuan
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
                   <div>
-                    <div className="font-heading text-base font-bold text-ink">
+                    <div className="font-heading text-base font-semibold text-[#06076A]">
                       {selectedDelivery.medicine?.generic_name}{' '}
                       {selectedDelivery.medicine?.strength}
                     </div>
-                    <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
-                      <span className="rounded-md bg-mist px-2 py-0.5 font-mono font-semibold text-ink">
+                    <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
+                      <span className="rounded-md border border-[#DCE6FA] bg-[#F6F8FC] px-2 py-0.5 font-mono font-medium tabular-nums text-[#06076A]">
                         {selectedDelivery.request?.approved_qty ||
                           selectedDelivery.request?.requested_qty}{' '}
                         {selectedDelivery.medicine?.unit}
                       </span>
-                      <span className="rounded-md bg-mist px-2 py-0.5 font-mono text-ink-muted">
+                      <span className="rounded-md border border-[#DCE6FA] bg-[#F6F8FC] px-2 py-0.5 font-mono text-[#504B66]">
                         Batch {selectedDelivery.batch?.batch_number}
                       </span>
                       {selectedDelivery.batch?.expiry_date && (
-                        <span className="rounded-md bg-mist px-2 py-0.5 font-mono text-ink-muted">
+                        <span className="rounded-md border border-[#DCE6FA] bg-[#F6F8FC] px-2 py-0.5 font-mono text-[#504B66]">
                           Exp {formatDateID(selectedDelivery.batch.expiry_date)}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid gap-2 rounded-2xl bg-mist p-3 text-xs">
+                  <div className="grid gap-2.5 rounded-xl border border-[#DCE6FA] bg-[#F8FAFE] p-3 text-xs">
                     <div>
-                      <div className="font-semibold text-ink">
+                      <div className="font-semibold text-[#06076A]">
                         Asal: {selectedDelivery.donor?.name}
                       </div>
-                      <div className="text-ink-muted">{selectedDelivery.donor?.address}</div>
+                      <div className="text-[#504B66]">{selectedDelivery.donor?.address}</div>
                     </div>
-                    <div className="border-t border-slate-200/70 pt-2">
-                      <div className="flex items-center gap-1 font-semibold text-ink">
-                        <MapPin className="size-3.5 shrink-0 text-brand-700" aria-hidden="true" />
+                    <div className="border-t border-[#DCE6FA] pt-2.5">
+                      <div className="flex items-center gap-1.5 font-semibold text-[#06076A]">
+                        <MapPin
+                          className="size-4 shrink-0 text-[#002CF3]"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
                         <span>Tujuan: {selectedDelivery.receiver?.name}</span>
                       </div>
-                      <div className="text-ink-muted">{selectedDelivery.receiver?.address}</div>
+                      <div className="mt-0.5 text-[#504B66]">
+                        {selectedDelivery.receiver?.address}
+                      </div>
                       {selectedDelivery.receiver?.phone && (
                         <a
                           href={`tel:${selectedDelivery.receiver.phone.replace(/[^+\d]/g, '')}`}
-                          className="mt-1 inline-flex min-h-[36px] items-center gap-1.5 font-mono font-medium text-brand-700 hover:underline"
+                          className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-[#002CF3] hover:underline"
                         >
-                          <Phone className="size-3.5" aria-hidden="true" />
+                          <Phone className="size-4" strokeWidth={1.5} aria-hidden="true" />
                           <span>{selectedDelivery.receiver.phone}</span>
                         </a>
                       )}
@@ -769,22 +683,21 @@ export function CourierTasksPage() {
                   </div>
 
                   {selectedDelivery.delivery_notes && (
-                    <div className="rounded-xl border border-slate-200/80 px-3 py-2 text-xs text-ink-muted">
-                      <strong className="text-ink">Instruksi:</strong>{' '}
+                    <div className="rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] px-3 py-2 text-xs text-[#504B66]">
+                      <strong className="font-semibold text-[#06076A]">Instruksi:</strong>{' '}
                       {selectedDelivery.delivery_notes}
                     </div>
                   )}
                 </CardContent>
               </Card>
 
-              {/* Manifest Completion Segmented Gauge Card */}
-              <Card className="flex flex-col justify-between rounded-3xl border-slate-200/80 bg-white shadow-card sm:col-span-5">
+              <Card className="flex flex-col justify-between rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs sm:col-span-5">
                 <CardHeader className="pb-1">
-                  <CardTitle className="font-heading text-base font-bold text-ink">
+                  <CardTitle className="font-heading text-base font-semibold text-[#06076A]">
                     Progres Manifest
                   </CardTitle>
-                  <CardDescription className="text-xs text-ink-muted">
-                    Rasio pengantaran selesai hari ini.
+                  <CardDescription className="text-xs text-[#64748B]">
+                    Rasio pengantaran selesai hari ini
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="pt-2">
@@ -797,55 +710,53 @@ export function CourierTasksPage() {
               </Card>
             </div>
 
-            {/* Additional Active Deliveries Queue (if > 1 active delivery) */}
+            {/* Additional Active Deliveries Queue */}
             {secondaryDeliveries.length > 0 && (
               <div className="flex flex-col gap-3">
-                <h2 className="font-heading text-sm font-bold text-ink">
-                  Tugas Aktif Lainnya ({secondaryDeliveries.length})
+                <h2 className="font-heading text-sm font-semibold text-[#06076A]">
+                  Tugas aktif lainnya ({secondaryDeliveries.length})
                 </h2>
                 {secondaryDeliveries.map((item) => (
                   <Card
                     key={item.id}
-                    className="rounded-2xl border-slate-200/80 bg-white shadow-card"
+                    className="rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs"
                   >
                     <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-brand-700">
+                          <span className="font-mono text-xs font-medium text-[#002CF3]">
                             {item.request?.request_code}
                           </span>
                           <WorkflowStatusBadge status={item.status} />
                           {item.requires_cold_chain && <ColdChainBadge />}
                         </div>
-                        <div className="mt-1 font-heading text-sm font-bold text-ink">
+                        <div className="mt-1 font-heading text-sm font-semibold text-[#06076A]">
                           {item.medicine?.generic_name} {item.medicine?.strength} (
                           {item.request?.approved_qty || item.request?.requested_qty}{' '}
                           {item.medicine?.unit})
                         </div>
-                        <div className="text-xs text-ink-muted">
+                        <div className="text-xs text-[#504B66]">
                           {item.donor?.name} &rarr; {item.receiver?.name}
                         </div>
                       </div>
 
                       {item.status === 'assigned' ? (
                         <Button
-                          variant="ink"
                           size="sm"
                           disabled={pickupMutation.isPending}
                           onClick={() => pickupMutation.mutate(item.id)}
-                          className="min-h-[44px] rounded-full px-4"
+                          className="min-h-[44px] rounded-full border-[#002CF3] bg-[#002CF3] px-4 font-medium text-white hover:border-[#06076A] hover:bg-[#06076A]"
                         >
-                          <Truck className="size-4" aria-hidden="true" />
+                          <Truck className="size-4" strokeWidth={1.5} aria-hidden="true" />
                           <span>Ambil Paket &amp; Mulai Pengiriman</span>
                         </Button>
                       ) : (
                         <Button
-                          variant="ink"
                           size="sm"
                           onClick={() => openHandoverModal(item)}
-                          className="min-h-[44px] rounded-full px-4"
+                          className="min-h-[44px] rounded-full border-[#002CF3] bg-[#002CF3] px-4 font-medium text-white hover:border-[#06076A] hover:bg-[#06076A]"
                         >
-                          <CheckCircle2 className="size-4 text-lime" aria-hidden="true" />
+                          <CheckCircle2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
                           <span>Input Token Serah Terima (6-Digit)</span>
                         </Button>
                       )}
@@ -856,30 +767,30 @@ export function CourierTasksPage() {
             )}
           </div>
 
-          {/* Right Bento Column: Tall Map Overview Panel */}
+          {/* Right Column: Map Overview Panel */}
           <div className="lg:col-span-5">
-            <Card className="flex h-full flex-col rounded-3xl border-slate-200/80 bg-white shadow-card">
+            <Card className="flex h-full flex-col rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-xs">
               <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-3">
                 <div>
-                  <CardTitle className="font-heading text-base font-bold text-ink">
+                  <CardTitle className="font-heading text-base font-semibold text-[#06076A]">
                     Peta Rute Pengantaran
                   </CardTitle>
-                  <CardDescription className="text-xs text-ink-muted">
+                  <CardDescription className="text-xs text-[#64748B]">
                     {selectedDelivery.donor?.name?.replace('Puskesmas ', '')} &rarr;{' '}
                     {selectedDelivery.receiver?.name?.replace('Puskesmas ', '')}
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() =>
                       setFocusedFacilityId(selectedDelivery.request?.donor_facility_id || null)
                     }
                     className={cn(
-                      'min-h-[38px] rounded-full border px-3 text-xs font-medium transition-colors',
+                      'min-h-[44px] rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002CF3]',
                       focusedFacilityId === selectedDelivery.request?.donor_facility_id
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-slate-200 bg-white text-ink hover:bg-mist',
+                        ? 'border-[#002CF3] bg-[#002CF3] text-white'
+                        : 'border-[#DCE6FA] bg-[#FDFEFE] text-[#504B66] hover:border-[#93C5FD] hover:bg-[#EFF4FF] hover:text-[#06076A]',
                     )}
                   >
                     Asal
@@ -890,11 +801,11 @@ export function CourierTasksPage() {
                       setFocusedFacilityId(selectedDelivery.request?.receiver_facility_id || null)
                     }
                     className={cn(
-                      'min-h-[38px] rounded-full border px-3 text-xs font-medium transition-colors',
+                      'min-h-[44px] rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002CF3]',
                       !focusedFacilityId ||
                         focusedFacilityId === selectedDelivery.request?.receiver_facility_id
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-slate-200 bg-white text-ink hover:bg-mist',
+                        ? 'border-[#002CF3] bg-[#002CF3] text-white'
+                        : 'border-[#DCE6FA] bg-[#FDFEFE] text-[#504B66] hover:border-[#93C5FD] hover:bg-[#EFF4FF] hover:text-[#06076A]',
                     )}
                   >
                     Tujuan
@@ -904,27 +815,31 @@ export function CourierTasksPage() {
 
               <CardContent className="flex flex-1 flex-col gap-3">
                 {mapFacilities.length === 0 ? (
-                  <Skeleton className="h-[300px] w-full rounded-2xl lg:h-[520px]" />
+                  <Skeleton className="h-[300px] w-full rounded-xl lg:h-[520px]" />
                 ) : (
                   <Suspense
-                    fallback={<Skeleton className="h-[300px] w-full rounded-2xl lg:h-[520px]" />}
+                    fallback={<Skeleton className="h-[300px] w-full rounded-xl lg:h-[520px]" />}
                   >
                     <CommandCenterMap
                       facilities={mapFacilities}
                       activeRoutes={mapActiveRoutes}
                       selectedFacilityId={effectiveMapFacilityId}
                       onSelectFacility={setFocusedFacilityId}
-                      containerClassName="h-[280px] rounded-2xl sm:h-[340px] lg:h-[510px]"
+                      containerClassName="h-[280px] rounded-xl sm:h-[340px] lg:h-[510px]"
                     />
                   </Suspense>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-mist px-3.5 py-2.5 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                    <Navigation className="size-3.5 text-brand-700" aria-hidden="true" />
-                    <span>Koridor Aktif: {selectedDelivery.request?.request_code}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE6FA] bg-[#F8FAFE] px-3.5 py-2.5 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#06076A]">
+                    <Navigation
+                      className="size-4 text-[#002CF3]"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    <span>Koridor aktif: {selectedDelivery.request?.request_code}</span>
                   </span>
-                  <span className="font-mono font-semibold text-brand-700">
+                  <span className="font-mono font-medium tabular-nums text-[#002CF3]">
                     {selectedDelivery.request?.distance_km ?? '-'} km (~
                     {selectedDelivery.request?.estimated_minutes ?? '-'} mnt)
                   </span>
@@ -951,14 +866,14 @@ export function CourierTasksPage() {
         {handoverTarget && (
           <form onSubmit={handleHandoverSubmit} noValidate className="flex flex-col gap-4">
             {USE_MOCK && (
-              <div className="rounded-xl border border-slate-200 bg-mist px-3.5 py-2.5 text-xs text-ink-muted">
-                <div className="flex items-center gap-1.5 font-semibold text-ink">
-                  <KeyRound className="size-3.5 text-brand-700" aria-hidden="true" />
+              <div className="rounded-xl border border-[#DCE6FA] bg-[#F8FAFE] px-3.5 py-2.5 text-xs text-[#504B66]">
+                <div className="flex items-center gap-1.5 font-semibold text-[#06076A]">
+                  <KeyRound className="size-4 text-[#002CF3]" strokeWidth={1.5} aria-hidden="true" />
                   <span>Info Pengujian Simulasi Lokal</span>
                 </div>
                 <p className="mt-1">
                   Token milik Apoteker penerima untuk pengantaran ini:{' '}
-                  <strong className="font-mono text-sm text-brand-700">
+                  <strong className="font-mono text-sm font-semibold tabular-nums text-[#002CF3]">
                     {handoverTarget.handover_token}
                   </strong>
                 </p>
@@ -972,7 +887,7 @@ export function CourierTasksPage() {
               maxLength={6}
               label="Kode Serah Terima (6-Digit)"
               placeholder="Contoh: 482915"
-              inputClassName="font-mono text-lg tracking-widest"
+              inputClassName="font-mono text-lg tracking-widest border-[#DCE6FA] bg-[#F8FAFE] text-[#06076A] focus:border-[#2563EB] focus:bg-[#FDFEFE]"
               value={tokenInput}
               onChange={(e) => {
                 setTokenInput(e.target.value)
@@ -984,7 +899,7 @@ export function CourierTasksPage() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="delivery-notes"
-                className="block text-sm font-medium text-ink"
+                className="block text-sm font-medium text-[#06076A]"
               >
                 Catatan Serah Terima (Opsional)
               </label>
@@ -993,20 +908,23 @@ export function CourierTasksPage() {
                 rows={2}
                 value={notesInput}
                 onChange={(e) => setNotesInput(e.target.value)}
-                placeholder="Contoh: Diterima oleh petugas farmasi dalam kondisi segel utuh."
-                className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-ink placeholder:text-slate-500 focus:border-ink"
+                placeholder="Contoh: Diterima oleh petugas farmasi dalam kondisi segel utuh"
+                className="w-full rounded-xl border border-[#DCE6FA] bg-[#F8FAFE] p-3 text-sm text-[#06076A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:bg-[#FDFEFE] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
               />
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
-              <Button variant="ghost" onClick={() => setHandoverTarget(null)}>
+            <div className="flex justify-end gap-2 border-t border-[#E8EFFC] pt-4">
+              <Button
+                variant="ghost"
+                onClick={() => setHandoverTarget(null)}
+                className="min-h-[44px] rounded-full text-[#504B66] hover:bg-[#F1F5FD] hover:text-[#06076A]"
+              >
                 Batal
               </Button>
               <Button
                 type="submit"
-                variant="ink"
                 disabled={completeMutation.isPending}
-                className="rounded-full"
+                className="min-h-[44px] rounded-full border-[#002CF3] bg-[#002CF3] px-5 font-medium text-white hover:border-[#06076A] hover:bg-[#06076A]"
               >
                 {completeMutation.isPending ? 'Memverifikasi...' : 'Selesaikan Pengantaran'}
               </Button>

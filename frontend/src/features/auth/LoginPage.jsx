@@ -1,27 +1,30 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 import {
+  ArrowLeft,
   Eye,
   EyeOff,
-  LogIn,
-  ShieldCheck,
+  Lock,
+  Mail,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import medicalLoginIllustration from '@/assets/medical-login-illustration.jpg'
-import { Badge } from '@/components/ui/badge'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Button } from '@/components/ui/Button'
 import { FormField } from '@/components/ui/FormField'
-import { authService, USE_MOCK } from '@/lib/serviceAdapter'
+import { authService } from '@/lib/serviceAdapter'
+import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 const loginSchema = z.object({
   email: z.string().email('Masukkan format email yang valid.'),
   password: z.string().min(4, 'Kata sandi minimal 4 karakter.'),
 })
+
+const CHOREO_EASE = [0.22, 1, 0.36, 1]
 
 function getDefaultRouteForRole(role) {
   if (role === 'admin_dinkes') return '/dinkes/command-center'
@@ -35,10 +38,45 @@ export function LoginPage() {
   const existingUser = useAuthStore((s) => s.user)
   const setSession = useAuthStore((s) => s.setSession)
   const navigate = useNavigate()
+  const shouldReduceMotion = useReducedMotion()
 
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [isPointerFineDesktop, setIsPointerFineDesktop] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return (
+      window.matchMedia('(pointer: fine)').matches &&
+      window.matchMedia('(min-width: 1024px)').matches
+    )
+  })
+
+  const tiltXRaw = useMotionValue(0)
+  const tiltYRaw = useMotionValue(0)
+  const shiftXRaw = useMotionValue(0)
+  const shiftYRaw = useMotionValue(0)
+
+  const smoothTiltX = useSpring(tiltXRaw, { stiffness: 180, damping: 24, mass: 0.4 })
+  const smoothTiltY = useSpring(tiltYRaw, { stiffness: 180, damping: 24, mass: 0.4 })
+  const smoothShiftX = useSpring(shiftXRaw, { stiffness: 160, damping: 24, mass: 0.4 })
+  const smoothShiftY = useSpring(shiftYRaw, { stiffness: 160, damping: 24, mass: 0.4 })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const pointerQuery = window.matchMedia('(pointer: fine)')
+    const desktopQuery = window.matchMedia('(min-width: 1024px)')
+    const handleChange = () => {
+      setIsPointerFineDesktop(pointerQuery.matches && desktopQuery.matches)
+    }
+    pointerQuery.addEventListener('change', handleChange)
+    desktopQuery.addEventListener('change', handleChange)
+    return () => {
+      pointerQuery.removeEventListener('change', handleChange)
+      desktopQuery.removeEventListener('change', handleChange)
+    }
+  }, [])
+
+  const enableDesktopTilt = Boolean(!shouldReduceMotion && isPointerFineDesktop)
 
   const {
     register,
@@ -71,83 +109,176 @@ export function LoginPage() {
     }
   }
 
+  function handleSplashPointerMove(event) {
+    if (!enableDesktopTilt) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const nx = (event.clientX - rect.left) / rect.width - 0.5
+    const ny = (event.clientY - rect.top) / rect.height - 0.5
+    tiltYRaw.set(nx * 6)
+    tiltXRaw.set(-ny * 6)
+    shiftXRaw.set(nx * 12)
+    shiftYRaw.set(ny * 12)
+  }
+
+  function handleSplashPointerLeave() {
+    tiltXRaw.set(0)
+    tiltYRaw.set(0)
+    shiftXRaw.set(0)
+    shiftYRaw.set(0)
+  }
+
+  const splashTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : { duration: 0.34, ease: CHOREO_EASE }
+
+  const makeStaggerItem = (stepIndex) => {
+    if (shouldReduceMotion) {
+      return {
+        initial: false,
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0 },
+      }
+    }
+    return {
+      initial: { opacity: 0, y: 10 },
+      animate: { opacity: 1, y: 0 },
+      transition: { duration: 0.24, delay: Math.min(0.18, stepIndex * 0.045), ease: CHOREO_EASE },
+    }
+  }
+
   return (
-    <div className="relative flex min-h-screen flex-col justify-center overflow-x-clip bg-[#F6F7F9] text-ink sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-white text-[#06076A] lg:items-center lg:justify-center lg:bg-[#F4F7FF] lg:px-8 lg:py-10">
       <a href="#login-form-panel" className="skip-link">
         Lewati ke formulir masuk
       </a>
 
-      {/* Subtle minimalist backdrop geometry */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden"
-      >
-        <div className="absolute -left-24 -top-24 size-80 rounded-full bg-slate-200/45 blur-3xl" />
-        <div className="absolute -bottom-28 -right-20 size-96 rounded-full bg-sky-100/50 blur-3xl" />
-      </div>
-
-      {/* Centered White Card */}
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col justify-between overflow-hidden bg-white sm:min-h-0 sm:rounded-[28px] sm:border sm:border-slate-200/80 sm:shadow-card">
-        {/* Mini Header Inside White Card (No Sign-Up Menu) */}
-        <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 sm:px-9 lg:px-10">
-          <Link
-            to="/"
-            aria-label="PALUNG-OS Beranda"
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1120] focus-visible:ring-offset-2"
+      <div className="flex w-full flex-1 flex-col overflow-hidden bg-white lg:mx-auto lg:min-h-[640px] lg:max-w-[1040px] lg:flex-none lg:grid lg:grid-cols-12 lg:rounded-[32px] lg:border lg:border-[#DCE6FA] lg:shadow-[0_24px_64px_rgba(37,99,235,0.10)]">
+        {/* Left Splash Panel (Desktop lg+) with Subtle 3D CSS Perspective Depth */}
+        <aside
+          aria-label="Identitas portal PALUNG-OS"
+          onMouseMove={handleSplashPointerMove}
+          onMouseLeave={handleSplashPointerLeave}
+          className="relative hidden overflow-hidden bg-gradient-to-br from-[#5B8DEF] via-[#346BF5] to-[#1D4ED8] text-white lg:col-span-5 lg:flex"
+        >
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={splashTransition}
+            style={
+              enableDesktopTilt
+                ? {
+                    rotateX: smoothTiltX,
+                    rotateY: smoothTiltY,
+                    transformPerspective: 1000,
+                  }
+                : undefined
+            }
+            className="relative flex h-full w-full flex-col items-center justify-center p-10 will-change-transform"
           >
-            <BrandMark size="sm" subtitle="Tata Kelola Obat" />
-          </Link>
+            {/* Concentric translucent geometric rings with parallax shift */}
+            <motion.div
+              aria-hidden="true"
+              style={enableDesktopTilt ? { x: smoothShiftX, y: smoothShiftY } : undefined}
+              className="pointer-events-none absolute -right-28 -top-28 size-[340px]"
+            >
+              <motion.div
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { x: [0, 8, 0], y: [0, -10, 0] }
+                }
+                transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+                className="size-full rounded-full border-[36px] border-white/[0.08]"
+              />
+            </motion.div>
 
-          <nav aria-label="Navigasi halaman masuk" className="flex items-center gap-1.5 sm:gap-3">
-            <Link
-              to="/"
-              className="inline-flex min-h-[44px] items-center rounded-full px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0B1120] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15"
+            <motion.div
+              aria-hidden="true"
+              style={enableDesktopTilt ? { x: smoothShiftX, y: smoothShiftY } : undefined}
+              className="pointer-events-none absolute -bottom-36 -left-32 size-[400px]"
             >
-              Beranda
-            </Link>
-            <Link
-              to="/#dokumentasi-sop"
-              className="hidden min-h-[44px] items-center rounded-full px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0B1120] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 sm:inline-flex"
-            >
-              Dokumentasi SOP
-            </Link>
-            <Badge
-              variant="outline"
-              className="hidden border-slate-200/80 bg-[#F8FAFC] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 md:inline-flex"
-            >
-              <span>{USE_MOCK ? 'Simulasi: Dinkes Kab/Kota' : 'Terhubung: Dinkes API'}</span>
-            </Badge>
-          </nav>
-        </header>
+              <motion.div
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { x: [0, -8, 0], y: [0, 10, 0] }
+                }
+                transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+                className="size-full rounded-full border-[36px] border-white/[0.08]"
+              />
+            </motion.div>
 
-        {/* 2-Column Body: Left Form (5 cols) + Right Medical Illustration (7 cols) */}
+            <motion.div
+              aria-hidden="true"
+              style={enableDesktopTilt ? { x: smoothShiftX, y: smoothShiftY } : undefined}
+              className="pointer-events-none absolute -bottom-20 -left-16 size-[240px] rounded-full border-[24px] border-white/[0.06]"
+            />
+
+            <motion.div
+              style={enableDesktopTilt ? { x: smoothShiftX, y: smoothShiftY } : undefined}
+              className="relative z-10 flex max-w-[280px] flex-col items-center text-center"
+            >
+              <Link
+                to="/"
+                aria-label="PALUNG-OS Beranda"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-2xl px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1D4ED8]"
+              >
+                <BrandMark size="lg" tone="dark" />
+              </Link>
+              <p className="mt-5 text-sm leading-relaxed text-white">
+                Tata kelola redistribusi stok obat antar-Puskesmas yang terukur dan akuntabel.
+              </p>
+            </motion.div>
+          </motion.div>
+        </aside>
+
+        {/* Right Form Panel (Desktop lg+) & Full-Screen Mobile (< lg) */}
         <main
           id="login-form-panel"
           tabIndex={-1}
-          className="grid flex-1 items-center gap-6 px-5 py-6 sm:px-9 sm:py-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-9"
+          className="relative flex flex-1 flex-col bg-gradient-to-b from-[#DCE9FF]/80 via-[#F1F6FF]/55 via-35% to-white px-5 pb-8 pt-4 sm:px-10 sm:py-8 lg:col-span-7 lg:px-12 lg:py-9"
         >
-          <section className="flex flex-col lg:col-span-5" aria-label="Formulir masuk sistem">
-            <div className="mb-2 flex items-center gap-2 md:hidden">
-              <Badge
-                variant="outline"
-                className="border-slate-200/80 bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700"
-              >
-                <span>{USE_MOCK ? 'Simulasi: Dinkes Kab/Kota' : 'API Dinkes Aktif'}</span>
-              </Badge>
-            </div>
+          {/* Thin Top Return Bar */}
+          <div className="flex items-center justify-between">
+            <Link
+              to="/"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-sm font-medium text-[#35449F] transition-colors hover:text-[#002CF3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              <span>Beranda</span>
+            </Link>
+          </div>
 
-            <h1 className="font-heading text-2xl font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[26px]">
-              Masuk ke Jaringan Farmasi Puskesmas
-            </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-              Portal distribusi obat dan verifikasi stok antar-Puskesmas untuk Admin Dinkes,
-              Apoteker, dan Kurir.
-            </p>
+          {/* Centered Doctolib-inspired Form with Staggered Choreography */}
+          <section
+            aria-label="Formulir masuk sistem"
+            className="mx-auto my-auto w-full max-w-[380px] py-4 sm:py-6"
+          >
+            <motion.div {...makeStaggerItem(0)}>
+              {/* Mobile-only centered BrandMark */}
+              <div className="mb-5 flex justify-center lg:hidden">
+                <Link
+                  to="/"
+                  aria-label="PALUNG-OS Beranda"
+                  className="inline-flex min-h-[44px] items-center rounded-xl px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                >
+                  <BrandMark size="sm" />
+                </Link>
+              </div>
+
+              <h1 className="text-center font-display text-[26px] font-bold tracking-[-0.025em] text-[#06076A] sm:text-[30px]">
+                Selamat Datang Kembali
+              </h1>
+              <p className="mt-1.5 text-center text-sm text-[#504B66]">
+                Masuk dengan akun faskes resmi Dinas Kesehatan.
+              </p>
+            </motion.div>
 
             {formError && (
               <div
                 role="alert"
-                className="mt-5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-status-critical"
+                className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-status-critical"
               >
                 {formError}
               </div>
@@ -156,76 +287,116 @@ export function LoginPage() {
             <form
               onSubmit={handleSubmit(onSubmit)}
               noValidate
-              className="mt-5 flex flex-col gap-3.5"
+              className="mt-7 flex flex-col gap-4"
             >
-              <FormField
-                id="login-email"
-                type="email"
-                label="Email Akun"
-                placeholder="dinkes@palung.local"
-                autoComplete="username"
-                inputClassName="border-slate-200 bg-[#F6F7F9]/75 focus:border-[#0B1120] focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus-visible:outline-none"
-                error={errors.email?.message}
-                {...register('email')}
-              />
+              <motion.div {...makeStaggerItem(1)}>
+                <FormField
+                  id="login-email"
+                  type="email"
+                  label="Email Akun"
+                  placeholder="nama@dinkes.palung.local"
+                  autoComplete="username"
+                  startAdornment={<Mail className="size-4 text-[#504B66]" aria-hidden="true" />}
+                  inputClassName={cn(
+                    'min-h-[48px] rounded-full bg-white/95 pl-11 pr-5 text-sm text-[#06076A] placeholder:text-[#64748B] focus:outline-none focus:ring-4 focus-visible:outline-none',
+                    errors.email
+                      ? 'border-status-critical focus:border-status-critical focus:ring-[#DC2626]/[0.12]'
+                      : 'border-[#D5E1F8] focus:border-[#2563EB] focus:ring-[#2563EB]/[0.12]',
+                  )}
+                  error={errors.email?.message}
+                  {...register('email')}
+                />
+              </motion.div>
 
-              <FormField
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                label="Kata Sandi"
-                placeholder="Minimal 4 karakter"
-                autoComplete="current-password"
-                inputClassName="border-slate-200 bg-[#F6F7F9]/75 focus:border-[#0B1120] focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus-visible:outline-none"
-                error={errors.password?.message}
-                endAdornment={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    className="flex size-11 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-mist hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="size-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="size-4" aria-hidden="true" />
+              <motion.div {...makeStaggerItem(2)} className="flex flex-col gap-2">
+                <FormField
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  label="Kata Sandi"
+                  placeholder="Minimal 4 karakter"
+                  autoComplete="current-password"
+                  startAdornment={<Lock className="size-4 text-[#504B66]" aria-hidden="true" />}
+                  inputClassName={cn(
+                    'min-h-[48px] rounded-full bg-white/95 pl-11 pr-14 text-sm text-[#06076A] placeholder:text-[#64748B] focus:outline-none focus:ring-4 focus-visible:outline-none',
+                    errors.password
+                      ? 'border-status-critical focus:border-status-critical focus:ring-[#DC2626]/[0.12]'
+                      : 'border-[#D5E1F8] focus:border-[#2563EB] focus:ring-[#2563EB]/[0.12]',
+                  )}
+                  error={errors.password?.message}
+                  endAdornment={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                      className="mr-0.5 flex size-11 items-center justify-center rounded-full text-[#504B66] transition-colors hover:bg-[#EEF4FF] hover:text-[#06076A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="size-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  }
+                  {...register('password')}
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
+                  <span className="text-[#504B66]">Sesi terenkripsi Sanctum</span>
+                  <span className="font-medium text-[#2563EB]">
+                    Lupa sandi? Hubungi Admin Dinkes
+                  </span>
+                </div>
+              </motion.div>
+
+              <motion.div {...makeStaggerItem(3)}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={submitting}
+                  className="mt-2 min-h-[48px] w-full rounded-full border-0 bg-gradient-to-r from-[#3B76F6] to-[#1D4ED8] font-semibold text-white shadow-[0_12px_28px_rgba(37,99,235,0.28)] transition-all duration-150 hover:from-[#2563EB] hover:to-[#002CF3] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
+                >
+                  <span className="inline-flex items-center justify-center gap-2">
+                    {submitting && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                        className={cn('size-4 text-white', !shouldReduceMotion && 'animate-spin')}
+                      >
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          stroke="currentColor"
+                          strokeOpacity="0.28"
+                          strokeWidth="2.5"
+                        />
+                        <path
+                          d="M21 12a9 9 0 0 0-9-9"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
                     )}
-                  </button>
-                }
-                {...register('password')}
-              />
-
-              <Button
-                type="submit"
-                size="lg"
-                disabled={submitting}
-                className="mt-1 min-h-[48px] w-full rounded-full border-[#0B1120] bg-[#0B1120] font-semibold text-white shadow-sm hover:border-slate-800 hover:bg-slate-800 active:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1120] focus-visible:ring-offset-2"
-              >
-                <LogIn data-icon="inline-start" aria-hidden="true" />
-                <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Sistem'}</span>
-              </Button>
+                    <span>{submitting ? 'Memverifikasi...' : 'Masuk'}</span>
+                  </span>
+                </Button>
+              </motion.div>
             </form>
 
-            {/* Closed-Access Security Notice (Strict No-Sign-Up Policy) */}
-            <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-3 text-xs leading-relaxed text-slate-700">
-              <ShieldCheck
-                className="mt-0.5 size-4 shrink-0 text-[#0F766E]"
-                aria-hidden="true"
-              />
-              <span>
-                Akses tertutup khusus personil faskes terdaftar. Penambahan akun baru dan reset
-                sandi hanya dikelola Admin Dinas Kesehatan.
-              </span>
-            </div>
+            {/* Closed Provisioning Notice */}
+            <motion.div {...makeStaggerItem(4)} className="mt-7">
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-[#DCE6FA]" aria-hidden="true" />
+                <span className="text-[11px] font-medium text-[#64748B]">Akses Tertutup</span>
+                <div className="h-px flex-1 bg-[#DCE6FA]" aria-hidden="true" />
+              </div>
+              <p className="mt-3 text-center text-xs leading-relaxed text-[#504B66]">
+                Penambahan akun petugas dan reset sandi hanya dikelola Admin Dinas Kesehatan.
+              </p>
+            </motion.div>
           </section>
-
-          {/* Right Column: Medical Team Illustration */}
-          <div className="hidden items-center justify-center lg:col-span-7 lg:flex">
-            <img
-              src={medicalLoginIllustration}
-              alt="Ilustrasi petugas farmasi dan tenaga kesehatan Puskesmas berkoordinasi di loket pelayanan obat"
-              className="h-auto w-full max-w-[500px] object-contain"
-            />
-          </div>
         </main>
       </div>
     </div>

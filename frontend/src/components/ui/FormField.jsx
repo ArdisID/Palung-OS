@@ -7,6 +7,7 @@ export const FormField = forwardRef(function FormField(
     label,
     error = null,
     hint = null,
+    startAdornment = null,
     endAdornment = null,
     className = '',
     inputClassName = '',
@@ -24,6 +25,11 @@ export const FormField = forwardRef(function FormField(
         {label}
       </label>
       <div className="relative flex items-center">
+        {startAdornment && (
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+            {startAdornment}
+          </div>
+        )}
         <input
           ref={ref}
           id={id}
@@ -31,6 +37,7 @@ export const FormField = forwardRef(function FormField(
           aria-describedby={describedBy}
           className={cn(
             'min-h-[44px] w-full rounded-xl border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-500 transition-colors',
+            startAdornment ? 'pl-10' : '',
             endAdornment ? 'pr-12' : '',
             error
               ? 'border-status-critical focus:border-status-critical'

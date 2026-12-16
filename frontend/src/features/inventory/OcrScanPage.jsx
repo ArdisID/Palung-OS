@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as Checkbox from '@radix-ui/react-checkbox'
+import { useReducedMotion } from 'framer-motion'
 import {
   AlertTriangle,
   Camera,
@@ -354,6 +355,7 @@ async function preprocessImageForOcr(source, rotationDeg = 0, mode = 'contrast')
 export function OcrScanPage() {
   const user = useAuthStore((s) => s.user)
   const theme = useMemo(() => getApotekerTheme(user), [user])
+  const shouldReduceMotion = useReducedMotion()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
@@ -583,52 +585,52 @@ export function OcrScanPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-[-0.02em] text-ink sm:text-[28px]">
+          <h1 className="font-heading text-2xl font-semibold tracking-[-0.015em] text-[#06076A] sm:text-[28px]">
             Pemindaian OCR Kemasan Obat
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Bandingkan foto kemasan asli dengan hasil ekstraksi otomatis. Penyimpanan dikunci
-            hingga Apoteker mengonfirmasi kesesuaian fisik.
+          <p className="mt-1 text-sm text-[#504B66]">
+            Bandingkan foto kemasan asli dengan ekstraksi otomatis sebelum pencatatan ke kartu
+            stok
           </p>
         </div>
 
         <Badge
           variant="outline"
           className={cn(
-            'rounded-full border px-3.5 py-1.5 font-mono text-xs',
+            'rounded-md border px-3 py-1 font-mono text-xs font-medium',
             theme.pillBg,
             theme.pillBorder,
             theme.pillText,
           )}
         >
-          <ShieldCheck className="size-3.5 text-[#0F172A]" aria-hidden="true" />
-          <span>GERBANG VERIFIKASI APOTEKER</span>
+          <ShieldCheck className="size-4" strokeWidth={1.5} aria-hidden="true" />
+          <span>Gerbang Verifikasi Apoteker</span>
         </Badge>
       </div>
 
       {/* OCR Verification Split-Card */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Left: Image Capture + Preview + Zoom */}
-        <Card className="min-w-0 rounded-3xl border-slate-200/70 shadow-none lg:col-span-6">
-          <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-3">
-            <div className="flex items-center gap-2.5">
+        <Card className="min-w-0 rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card lg:col-span-6">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 border-b border-[#DCE6FA]/70 pb-4">
+            <div className="flex items-center gap-3">
               <span
                 className={cn(
-                  'flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-bold',
-                  theme.railActiveCircle,
+                  'flex size-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold',
+                  theme.stepCircle,
                 )}
               >
                 1
               </span>
               <div>
-                <CardTitle className="text-base font-bold text-ink">
+                <CardTitle className="text-base font-semibold text-[#06076A]">
                   Foto Kemasan Obat
                 </CardTitle>
-                <CardDescription className="text-xs text-ink-muted">
+                <CardDescription className="text-xs text-[#504B66]">
                   Unggah area cetak nomor batch dan tanggal kedaluwarsa
                 </CardDescription>
               </div>
@@ -647,9 +649,9 @@ export function OcrScanPage() {
                       forceThreshold: highContrast,
                     })
                   }
-                  className="min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold text-ink hover:bg-mist"
+                  className="min-h-[44px] rounded-xl border-[#DCE6FA] px-3.5 text-xs font-semibold text-[#06076A] hover:bg-[#F6F8FC]"
                 >
-                  <RefreshCw className="size-4" aria-hidden="true" />
+                  <RefreshCw className="size-4" strokeWidth={1.5} aria-hidden="true" />
                   <span>Pindai Ulang</span>
                 </Button>
                 <Button
@@ -657,9 +659,9 @@ export function OcrScanPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setRotation((r) => (r + 90) % 360)}
-                  className="min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold text-ink hover:bg-mist"
+                  className="min-h-[44px] rounded-xl border-[#DCE6FA] px-3.5 text-xs font-semibold text-[#06076A] hover:bg-[#F6F8FC]"
                 >
-                  <RotateCw className="size-4" aria-hidden="true" />
+                  <RotateCw className="size-4" strokeWidth={1.5} aria-hidden="true" />
                   <span>Putar 90°</span>
                 </Button>
                 <Button
@@ -669,8 +671,10 @@ export function OcrScanPage() {
                   onClick={() => setHighContrast((c) => !c)}
                   aria-pressed={highContrast}
                   className={cn(
-                    'min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold hover:bg-mist',
-                    highContrast ? 'border-ink bg-ink text-white hover:bg-slate-800' : 'text-ink',
+                    'min-h-[44px] rounded-xl border-[#DCE6FA] px-3.5 text-xs font-semibold',
+                    highContrast
+                      ? 'border-[#002CF3] bg-[#002CF3] text-white hover:bg-[#06076A]'
+                      : 'text-[#06076A] hover:bg-[#F6F8FC]',
                   )}
                 >
                   <span>{highContrast ? 'Kontras: Tinggi' : 'Kontras Tinggi'}</span>
@@ -683,9 +687,9 @@ export function OcrScanPage() {
                     setZoomLevel((z) => (z === 1 ? 1.75 : z === 1.75 ? 2.5 : 1))
                   }
                   aria-pressed={zoomLevel > 1}
-                  className="min-h-[44px] rounded-full border-slate-300 px-3.5 text-xs font-semibold text-ink hover:bg-mist"
+                  className="min-h-[44px] rounded-xl border-[#DCE6FA] px-3.5 text-xs font-semibold text-[#06076A] hover:bg-[#F6F8FC]"
                 >
-                  <ZoomIn className="size-4" aria-hidden="true" />
+                  <ZoomIn className="size-4" strokeWidth={1.5} aria-hidden="true" />
                   <span>
                     {zoomLevel === 1 ? 'Zoom 1.75x' : zoomLevel === 1.75 ? 'Zoom 2.5x' : 'Reset 1x'}
                   </span>
@@ -694,15 +698,15 @@ export function OcrScanPage() {
             )}
           </CardHeader>
 
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-4 pt-5">
             <div className="flex flex-wrap gap-2.5">
               <label
                 className={cn(
-                  'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm',
+                  'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors sm:text-sm',
                   theme.solidBtn,
                 )}
               >
-                <Upload className="size-4" aria-hidden="true" />
+                <Upload className="size-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>Unggah Foto Kemasan</span>
                 <input
                   type="file"
@@ -714,11 +718,11 @@ export function OcrScanPage() {
 
               <label
                 className={cn(
-                  'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-ink transition-colors sm:text-sm',
+                  'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] px-4 py-2 text-xs font-semibold text-[#06076A] transition-colors sm:text-sm',
                   theme.outlineHover,
                 )}
               >
-                <Camera className={cn('size-4', theme.pillText)} aria-hidden="true" />
+                <Camera className={cn('size-4', theme.pillText)} strokeWidth={1.5} aria-hidden="true" />
                 <span>Ambil Foto Kamera</span>
                 <input
                   type="file"
@@ -738,10 +742,10 @@ export function OcrScanPage() {
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               className={cn(
-                'max-h-[460px] min-h-[280px] overflow-auto rounded-2xl border p-3.5 transition-colors',
+                'max-h-[460px] min-h-[280px] overflow-auto rounded-xl border p-4 transition-colors',
                 isDragging
-                  ? 'border-brand-700 bg-brand-50/40'
-                  : 'border-slate-200/80 bg-mist',
+                  ? 'border-[#002CF3] bg-[#EFF4FF]/60'
+                  : 'border-[#DCE6FA] bg-[#F6F8FC]',
               )}
             >
               {previewUrl ? (
@@ -760,22 +764,22 @@ export function OcrScanPage() {
                       filter: highContrast ? 'grayscale(100%) contrast(175%) brightness(108%)' : 'none',
                     }}
                     className={cn(
-                      'w-full rounded-xl border border-slate-200 bg-white object-contain transition-all duration-150',
+                      'w-full rounded-lg border border-[#DCE6FA] bg-white object-contain transition-[transform,filter] duration-150',
                       zoomLevel === 1 ? 'max-h-[410px]' : '',
                     )}
                   />
                 </div>
               ) : (
                 <div className="flex h-60 flex-col items-center justify-center gap-2 text-center">
-                  <div className="flex size-12 items-center justify-center rounded-full border border-slate-200 bg-white text-ink-muted">
-                    <Camera className="size-5" aria-hidden="true" />
+                  <div className="flex size-12 items-center justify-center rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] text-[#64748B]">
+                    <Camera className="size-5" strokeWidth={1.5} aria-hidden="true" />
                   </div>
-                  <p className="font-heading text-sm font-bold text-ink">
-                    Belum ada foto kemasan obat asli dipilih
+                  <p className="font-heading text-sm font-semibold text-[#06076A]">
+                    Belum ada foto kemasan obat dipilih
                   </p>
-                  <p className="max-w-xs text-xs leading-relaxed text-ink-muted">
-                    Tarik &amp; lepas foto ke area ini, unggah gambar, atau ambil langsung dengan
-                    kamera pada bagian No. Batch &amp; Tanggal Kedaluwarsa (EXP/ED).
+                  <p className="max-w-xs text-xs leading-relaxed text-[#504B66]">
+                    Tarik foto ke area ini atau unggah gambar pada bagian nomor batch dan tanggal
+                    kedaluwarsa (EXP/ED).
                   </p>
                 </div>
               )}
@@ -785,18 +789,22 @@ export function OcrScanPage() {
               <div
                 role="status"
                 aria-live="polite"
-                className="flex flex-col gap-2 rounded-2xl border border-slate-200/80 bg-mist p-3.5"
+                className="flex flex-col gap-2 rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-4"
               >
-                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-ink">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#06076A]">
                   <span className="inline-flex items-center gap-2">
-                    <Loader2 className={cn('size-4 animate-spin', theme.pillText)} aria-hidden="true" />
+                    <Loader2
+                      strokeWidth={1.5}
+                      className={cn('size-4', theme.pillText, !shouldReduceMotion && 'animate-spin')}
+                      aria-hidden="true"
+                    />
                     <span>Memproses ekstraksi teks OCR...</span>
                   </span>
                   <span className={cn('font-mono', theme.pillText)}>{ocrStatus.progress}%</span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCE6FA]">
                   <div
-                    className={cn('h-full rounded-full transition-all duration-150', theme.progressFill)}
+                    className={cn('h-full rounded-full transition-[transform,opacity] duration-150', theme.progressFill)}
                     style={{ width: `${ocrStatus.progress}%` }}
                   />
                 </div>
@@ -806,24 +814,19 @@ export function OcrScanPage() {
             {ocrStatus.error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-medium text-status-warning"
+                className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-status-warning"
               >
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <span>{ocrStatus.error}</span>
               </div>
             )}
 
             {ocrStatus.rawText && (
-              <div className="rounded-2xl border border-slate-200/80 bg-mist p-4">
-                <div
-                  className={cn(
-                    'mb-1.5 font-mono text-[11px] font-semibold tracking-wider',
-                    theme.pillText,
-                  )}
-                >
-                  TEKS MENTAH TERBACA (OCR RAW OUTPUT)
+              <div className="rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-4">
+                <div className={cn('mb-1.5 font-mono text-xs font-medium', theme.pillText)}>
+                  Teks mentah terbaca (OCR)
                 </div>
-                <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-ink">
+                <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#06076A]">
                   {ocrStatus.rawText}
                 </pre>
               </div>
@@ -832,23 +835,23 @@ export function OcrScanPage() {
         </Card>
 
         {/* Right: Side-by-Side Verification Form + Mandatory Gate */}
-        <Card className="min-w-0 rounded-3xl border-slate-200/70 shadow-none lg:col-span-6">
-          <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-2.5">
+        <Card className="min-w-0 rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card lg:col-span-6">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 border-b border-[#DCE6FA]/70 pb-4">
+            <div className="flex items-center gap-3">
               <span
                 className={cn(
-                  'flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-bold',
-                  theme.railActiveCircle,
+                  'flex size-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold',
+                  theme.stepCircle,
                 )}
               >
                 2
               </span>
               <div>
-                <CardTitle className="text-base font-bold text-ink">
+                <CardTitle className="text-base font-semibold text-[#06076A]">
                   Verifikasi Data Batch
                 </CardTitle>
-                <CardDescription className="text-xs text-ink-muted">
-                  Cocokkan hasil bacaan mesin dengan label fisik obat
+                <CardDescription className="text-xs text-[#504B66]">
+                  Cocokkan bacaan mesin dengan label fisik obat
                 </CardDescription>
               </div>
             </div>
@@ -867,14 +870,14 @@ export function OcrScanPage() {
               className="flex flex-col gap-4"
             >
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="ocr-med" className="block text-sm font-medium text-ink">
+                <label htmlFor="ocr-med" className="block text-sm font-medium text-[#06076A]">
                   Jenis Obat
                 </label>
                 <select
                   id="ocr-med"
                   {...register('medicine_id')}
                   className={cn(
-                    'min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-ink',
+                    'min-h-[44px] w-full rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] px-3 text-sm text-[#06076A]',
                     theme.inputFocus,
                   )}
                 >
@@ -889,8 +892,8 @@ export function OcrScanPage() {
               <FormField
                 id="ocr-batch"
                 label="Nomor Batch Hasil Ekstraksi"
-                placeholder="Contoh: AMX-2611B"
-                inputClassName="rounded-xl font-mono uppercase"
+                placeholder="AMX-2611B"
+                inputClassName="rounded-xl border-[#DCE6FA] font-mono"
                 error={errors.batch_number?.message}
                 {...register('batch_number')}
               />
@@ -899,7 +902,7 @@ export function OcrScanPage() {
                 id="ocr-expiry"
                 type="date"
                 label="Tanggal Kedaluwarsa Hasil Ekstraksi"
-                inputClassName="rounded-xl"
+                inputClassName="rounded-xl border-[#DCE6FA]"
                 error={errors.expiry_date?.message}
                 {...register('expiry_date')}
               />
@@ -909,7 +912,7 @@ export function OcrScanPage() {
                   id="ocr-qty"
                   type="number"
                   label="Jumlah Unit Diterima"
-                  inputClassName="rounded-xl"
+                  inputClassName="rounded-xl border-[#DCE6FA]"
                   error={errors.physical_qty?.message}
                   {...register('physical_qty')}
                 />
@@ -917,7 +920,7 @@ export function OcrScanPage() {
                   id="ocr-adu"
                   type="number"
                   label="Pemakaian Harian (ADU)"
-                  inputClassName="rounded-xl"
+                  inputClassName="rounded-xl border-[#DCE6FA]"
                   error={errors.average_daily_usage?.message}
                   {...register('average_daily_usage')}
                 />
@@ -926,10 +929,10 @@ export function OcrScanPage() {
               {/* Gerbang Validasi Wajib Apoteker */}
               <div
                 className={cn(
-                  'rounded-2xl border p-4 transition-colors',
+                  'rounded-xl border p-4 transition-colors',
                   verifiedChecked
-                    ? theme.featuredCard
-                    : 'border-slate-200 bg-[#F9FAFB] text-[#0F172A]',
+                    ? theme.gateCheckedCard
+                    : 'border-[#DCE6FA] bg-[#F6F8FC] text-[#06076A]',
                 )}
               >
                 <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
@@ -937,13 +940,13 @@ export function OcrScanPage() {
                     id="ocr-confirm-gate"
                     checked={verifiedChecked}
                     onCheckedChange={(val) => setVerifiedChecked(Boolean(val))}
-                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border border-slate-400 bg-white data-[state=checked]:border-[#0F172A] data-[state=checked]:bg-[#0F172A]"
+                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border border-[#94A3B8] bg-white data-[state=checked]:border-[#002CF3] data-[state=checked]:bg-[#002CF3]"
                   >
                     <Checkbox.Indicator className="text-white">
-                      <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                      <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
                     </Checkbox.Indicator>
                   </Checkbox.Root>
-                  <span className="text-sm font-medium leading-snug text-ink">
+                  <span className="text-sm font-medium leading-snug text-[#06076A]">
                     Saya telah memverifikasi kesesuaian Nomor Batch dan Tanggal Kedaluwarsa pada
                     form ini dengan foto fisik kemasan.
                   </span>
@@ -952,12 +955,12 @@ export function OcrScanPage() {
 
               <Button
                 type="submit"
-                className={cn('min-h-[48px] w-full rounded-full font-semibold', theme.solidBtn)}
+                className={cn('min-h-[48px] w-full rounded-xl font-semibold', theme.solidBtn)}
                 disabled={!verifiedChecked || saveMutation.isPending}
               >
                 {saveMutation.isPending
                   ? 'Menyimpan...'
-                  : 'Simpan ke Inventaris (OCR_VERIFIED)'}
+                  : 'Simpan ke Inventaris (OCR Verified)'}
               </Button>
             </form>
           </CardContent>

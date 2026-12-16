@@ -242,56 +242,55 @@ export function MasterDataPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-[-0.02em] text-ink sm:text-[28px]">
+          <h1 className="font-heading text-2xl font-semibold tracking-[-0.015em] text-[#06076A] sm:text-[28px]">
             Master Obat &amp; Jaringan Puskesmas
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Atribut golongan regulasi obat, geolokasi fasilitas, serta pengelolaan akun petugas
-            terbatas oleh Admin Dinkes.
+          <p className="mt-1 text-sm text-[#504B66]">
+            Golongan regulasi obat, titik geolokasi faskes, dan akun petugas operasional
           </p>
         </div>
-        <span className="inline-flex items-center rounded-full border border-[#C7D2FE] bg-[#EEF2FF] px-3.5 py-2 font-mono text-xs font-semibold text-indigo-700">
-          {USE_MOCK ? '[DATA SIMULASI] · REGULASI & PROVISIONING' : 'REGULASI & PROVISIONING'}
+        <span className="font-mono text-xs text-[#64748B]">
+          {USE_MOCK ? '[DATA SIMULASI] · Regulasi & Provisioning' : 'Regulasi & Provisioning'}
         </span>
       </div>
 
       {/* Compact Summary Strip (4 Kolom) */}
       <section aria-label="Ringkasan master data">
         <h2 className="sr-only">Ringkasan Master Data</h2>
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[24px] border border-slate-200/80 bg-slate-200/70 shadow-card lg:grid-cols-4">
-          <div className="bg-white p-4 sm:p-5">
-            <div className="text-xs font-medium text-ink-muted">Puskesmas Terdaftar</div>
-            <div className="mt-1 font-heading text-2xl font-bold tabular-nums text-[#16324F] sm:text-3xl">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#DCE6FA] bg-[#DCE6FA] shadow-card lg:grid-cols-4">
+          <div className="bg-[#FDFEFE] p-5">
+            <div className="text-xs font-medium text-[#64748B]">Puskesmas Terdaftar</div>
+            <div className="mt-1.5 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
               {puskesmasFacilities.length}
             </div>
-            <div className="mt-1 text-xs text-ink-muted">Fasilitas tingkat pertama aktif</div>
+            <div className="mt-1.5 text-xs text-[#64748B]">Fasilitas tingkat pertama aktif</div>
           </div>
 
-          <div className="bg-white p-4 sm:p-5">
-            <div className="text-xs font-medium text-ink-muted">Master Obat</div>
-            <div className="mt-1 font-heading text-2xl font-bold tabular-nums text-status-safe sm:text-3xl">
+          <div className="bg-[#FDFEFE] p-5">
+            <div className="text-xs font-medium text-[#64748B]">Master Obat</div>
+            <div className="mt-1.5 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
               {medicines.length}
             </div>
-            <div className="mt-1 text-xs text-ink-muted">Terklasifikasi golongan regulasi</div>
+            <div className="mt-1.5 text-xs text-[#64748B]">Terklasifikasi golongan regulasi</div>
           </div>
 
-          <div className="bg-white p-4 sm:p-5">
-            <div className="text-xs font-medium text-ink-muted">Item Cold Chain</div>
-            <div className="mt-1 font-heading text-2xl font-bold tabular-nums text-indigo-700 sm:text-3xl">
+          <div className="bg-[#FDFEFE] p-5">
+            <div className="text-xs font-medium text-[#64748B]">Item Cold Chain</div>
+            <div className="mt-1.5 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
               {coldChainCount}
             </div>
-            <div className="mt-1 text-xs text-ink-muted">Wajib suhu 2-8C selama transit</div>
+            <div className="mt-1.5 text-xs text-[#64748B]">Wajib suhu 2-8C selama transit</div>
           </div>
 
-          <div className="bg-white p-4 sm:p-5">
-            <div className="text-xs font-medium text-ink-muted">Petugas Aktif</div>
-            <div className="mt-1 font-heading text-2xl font-bold tabular-nums text-indigo-700 sm:text-3xl">
+          <div className="bg-[#FDFEFE] p-5">
+            <div className="text-xs font-medium text-[#64748B]">Petugas Aktif</div>
+            <div className="mt-1.5 font-heading text-[28px] font-medium leading-none tabular-nums text-[#002CF3]">
               {activeStaffCount}
             </div>
-            <div className="mt-1 text-xs text-ink-muted">
+            <div className="mt-1.5 text-xs text-[#64748B]">
               Dari {staffUsers.length} akun operasional
             </div>
           </div>
@@ -303,23 +302,23 @@ export function MasterDataPage() {
         <Tabs.Root defaultValue="medicines" className="flex flex-col gap-4">
           <Tabs.List
             aria-label="Kategori master data"
-            className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-2xl border border-slate-200/80 bg-[#F1F5F9] p-1 sm:rounded-full"
+            className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] p-1"
           >
             <Tabs.Trigger
               value="medicines"
-              className="min-h-[44px] rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-ink data-[state=active]:border-[#C7D2FE] data-[state=active]:bg-[#EEF2FF] data-[state=active]:text-indigo-700 data-[state=active]:shadow-card sm:text-sm"
+              className="min-h-[44px] rounded-lg border border-transparent px-4 py-1.5 text-xs font-medium text-[#504B66] transition-colors hover:text-[#06076A] data-[state=active]:border-[#BFDBFE] data-[state=active]:bg-[#EFF4FF] data-[state=active]:font-semibold data-[state=active]:text-[#002CF3] sm:text-sm"
             >
               Master Obat ({medicines.length})
             </Tabs.Trigger>
             <Tabs.Trigger
               value="facilities"
-              className="min-h-[44px] rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-ink data-[state=active]:border-[#C7D2FE] data-[state=active]:bg-[#EEF2FF] data-[state=active]:text-indigo-700 data-[state=active]:shadow-card sm:text-sm"
+              className="min-h-[44px] rounded-lg border border-transparent px-4 py-1.5 text-xs font-medium text-[#504B66] transition-colors hover:text-[#06076A] data-[state=active]:border-[#BFDBFE] data-[state=active]:bg-[#EFF4FF] data-[state=active]:font-semibold data-[state=active]:text-[#002CF3] sm:text-sm"
             >
               Fasilitas Kesehatan ({facilities.length})
             </Tabs.Trigger>
             <Tabs.Trigger
               value="staff"
-              className="min-h-[44px] rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-ink data-[state=active]:border-[#C7D2FE] data-[state=active]:bg-[#EEF2FF] data-[state=active]:text-indigo-700 data-[state=active]:shadow-card sm:text-sm"
+              className="min-h-[44px] rounded-lg border border-transparent px-4 py-1.5 text-xs font-medium text-[#504B66] transition-colors hover:text-[#06076A] data-[state=active]:border-[#BFDBFE] data-[state=active]:bg-[#EFF4FF] data-[state=active]:font-semibold data-[state=active]:text-[#002CF3] sm:text-sm"
             >
               Manajemen Akun Petugas ({staffUsers.length})
             </Tabs.Trigger>
@@ -327,28 +326,28 @@ export function MasterDataPage() {
 
           {/* Tab 1: Master Obat */}
           <Tabs.Content value="medicines" className="data-[state=active]:animate-tab-enter focus:outline-none">
-            <Card className="overflow-hidden rounded-[24px]">
+            <Card className="overflow-hidden rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card">
               <CardContent className="p-0">
                 {!isSmOrUp ? (
-                  <div className="flex flex-col gap-2.5 p-4">
+                  <div className="flex flex-col gap-3 p-4">
                     {medicines.map((med) => (
                       <article
                         key={med.id}
-                        className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5"
+                        className="flex flex-col gap-2.5 rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-4"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="font-mono text-xs font-semibold text-[#16324F]">
+                          <span className="font-mono text-xs font-semibold text-[#002CF3]">
                             {med.sku_code}
                           </span>
-                          <span className="text-xs font-medium text-ink-muted">
+                          <span className="text-xs font-medium text-[#504B66]">
                             {formatRegulatoryClass(med.regulatory_class)}
                           </span>
                         </div>
                         <div>
-                          <h3 className="font-heading text-sm font-bold text-ink">
+                          <h3 className="font-heading text-sm font-semibold text-[#06076A]">
                             {med.generic_name} {med.strength}
                           </h3>
-                          <p className="text-xs text-ink-muted">
+                          <p className="text-xs text-[#64748B]">
                             Bentuk {med.dosage_form} &middot; Satuan {med.unit}
                           </p>
                         </div>
@@ -356,7 +355,7 @@ export function MasterDataPage() {
                           {med.storage_condition === 'cold_chain_2_8c' ? (
                             <ColdChainBadge />
                           ) : (
-                            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium text-ink">
+                            <span className="rounded-md border border-[#DCE6FA] bg-[#FDFEFE] px-2.5 py-0.5 text-xs font-medium text-[#06076A]">
                               Suhu Ruang
                             </span>
                           )}
@@ -372,51 +371,51 @@ export function MasterDataPage() {
                         Daftar master obat beserta golongan regulasi dan syarat penyimpanan SOP
                       </caption>
                       <thead>
-                        <tr className="border-b border-slate-200/80 bg-[#F8FAFC]">
+                        <tr className="border-b border-[#DCE6FA] bg-[#F6F8FC]">
                           <th
                             scope="col"
-                            className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
                             SKU
                           </th>
                           <th
                             scope="col"
-                            className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
-                            Nama Generik &amp; Sediaan
+                            Nama generik &amp; sediaan
                           </th>
                           <th
                             scope="col"
-                            className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
-                            Golongan Regulasi
+                            Golongan regulasi
                           </th>
                           <th
                             scope="col"
-                            className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
-                            Syarat Penyimpanan &amp; SOP
+                            Syarat penyimpanan &amp; SOP
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-[#E8EEF9]">
                         {medicines.map((med) => (
                           <tr
                             key={med.id}
-                            className="border-l-2 border-l-transparent transition-colors hover:border-l-indigo-600 hover:bg-[#EEF2FF]/45"
+                            className="border-l-2 border-l-transparent transition-colors hover:border-l-[#002CF3] hover:bg-[#F6F8FC]"
                           >
-                            <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#16324F]">
+                            <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#002CF3]">
                               {med.sku_code}
                             </td>
                             <td className="px-4 py-3.5">
-                              <div className="font-semibold text-ink">
+                              <div className="font-semibold text-[#06076A]">
                                 {med.generic_name} {med.strength}
                               </div>
-                              <div className="text-xs text-ink-muted">
+                              <div className="text-xs text-[#64748B]">
                                 Bentuk {med.dosage_form} &middot; Satuan {med.unit}
                               </div>
                             </td>
-                            <td className="px-4 py-3.5 text-xs font-medium text-ink">
+                            <td className="px-4 py-3.5 text-xs font-medium text-[#06076A]">
                               {formatRegulatoryClass(med.regulatory_class)}
                             </td>
                             <td className="px-4 py-3.5">
@@ -424,7 +423,7 @@ export function MasterDataPage() {
                                 {med.storage_condition === 'cold_chain_2_8c' ? (
                                   <ColdChainBadge />
                                 ) : (
-                                  <span className="rounded-full border border-slate-200 bg-mist px-2.5 py-0.5 text-xs font-medium text-ink">
+                                  <span className="rounded-md border border-[#DCE6FA] bg-[#F6F8FC] px-2.5 py-0.5 text-xs font-medium text-[#06076A]">
                                     Suhu Ruang
                                   </span>
                                 )}
@@ -443,29 +442,31 @@ export function MasterDataPage() {
 
           {/* Tab 2: Fasilitas Kesehatan */}
           <Tabs.Content value="facilities" className="data-[state=active]:animate-tab-enter focus:outline-none">
-            <Card className="overflow-hidden rounded-[24px]">
+            <Card className="overflow-hidden rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card">
               <CardContent className="p-0">
                 {!isSmOrUp ? (
-                  <div className="flex flex-col gap-2.5 p-4">
+                  <div className="flex flex-col gap-3 p-4">
                     {facilities.map((fac) => (
                       <article
                         key={fac.id}
-                        className="flex flex-col gap-2 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5"
+                        className="flex flex-col gap-2.5 rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-4"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="font-mono text-xs font-semibold text-[#16324F]">
+                          <span className="font-mono text-xs font-semibold text-[#002CF3]">
                             {fac.code}
                           </span>
-                          <span className="font-mono text-[11px] text-ink-muted">
+                          <span className="font-mono text-[11px] tabular-nums text-[#64748B]">
                             {fac.latitude.toFixed(4)}, {fac.longitude.toFixed(4)}
                           </span>
                         </div>
                         <div>
-                          <h3 className="font-heading text-sm font-bold text-ink">{fac.name}</h3>
-                          <p className="text-xs text-ink-muted">{fac.phone}</p>
+                          <h3 className="font-heading text-sm font-semibold text-[#06076A]">
+                            {fac.name}
+                          </h3>
+                          <p className="text-xs text-[#64748B]">{fac.phone}</p>
                         </div>
-                        <div className="border-t border-slate-200/70 pt-2 text-xs text-ink-muted">
-                          <span className="font-medium text-ink">{fac.district}</span> &middot;{' '}
+                        <div className="border-t border-[#DCE6FA]/80 pt-2.5 text-xs text-[#504B66]">
+                          <span className="font-medium text-[#06076A]">{fac.district}</span> &middot;{' '}
                           {fac.address}
                         </div>
                       </article>
@@ -479,51 +480,51 @@ export function MasterDataPage() {
                         geografis
                       </caption>
                       <thead>
-                        <tr className="border-b border-slate-200/80 bg-[#F8FAFC]">
+                        <tr className="border-b border-[#DCE6FA] bg-[#F6F8FC]">
                           <th
                             scope="col"
-                            className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
-                            Kode Unit
+                            Kode unit
                           </th>
                           <th
                             scope="col"
-                            className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
-                            Nama Fasilitas
+                            Nama fasilitas
                           </th>
                           <th
                             scope="col"
-                            className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
-                            Kecamatan &amp; Alamat
+                            Kecamatan &amp; alamat
                           </th>
                           <th
                             scope="col"
-                            className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
                             Koordinat
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-[#E8EEF9]">
                         {facilities.map((fac) => (
                           <tr
                             key={fac.id}
-                            className="border-l-2 border-l-transparent transition-colors hover:border-l-indigo-600 hover:bg-[#EEF2FF]/45"
+                            className="border-l-2 border-l-transparent transition-colors hover:border-l-[#002CF3] hover:bg-[#F6F8FC]"
                           >
-                            <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#16324F]">
+                            <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#002CF3]">
                               {fac.code}
                             </td>
                             <td className="px-4 py-3.5">
-                              <div className="font-semibold text-ink">{fac.name}</div>
-                              <div className="text-xs text-ink-muted">{fac.phone}</div>
+                              <div className="font-semibold text-[#06076A]">{fac.name}</div>
+                              <div className="text-xs text-[#64748B]">{fac.phone}</div>
                             </td>
-                            <td className="px-4 py-3.5 text-ink-muted">
-                              <div className="font-medium text-ink">{fac.district}</div>
-                              <div className="text-xs text-ink-muted">{fac.address}</div>
+                            <td className="px-4 py-3.5 text-[#504B66]">
+                              <div className="font-medium text-[#06076A]">{fac.district}</div>
+                              <div className="text-xs text-[#64748B]">{fac.address}</div>
                             </td>
-                            <td className="px-4 py-3.5 font-mono text-xs text-ink-muted">
+                            <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#64748B]">
                               {fac.latitude.toFixed(4)}, {fac.longitude.toFixed(4)}
                             </td>
                           </tr>
@@ -538,15 +539,14 @@ export function MasterDataPage() {
 
           {/* Tab 3: Manajemen Akun Petugas (Closed Provisioning) */}
           <Tabs.Content value="staff" className="data-[state=active]:animate-tab-enter focus:outline-none">
-            <Card className="overflow-hidden rounded-[24px]">
-              <div className="flex flex-col gap-3 border-b border-slate-100 p-5 xl:flex-row xl:items-center xl:justify-between">
+            <Card className="overflow-hidden rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card">
+              <div className="flex flex-col gap-3 border-b border-[#DCE6FA]/80 p-5 xl:flex-row xl:items-center xl:justify-between">
                 <div className="min-w-0 xl:max-w-lg">
-                  <h3 className="font-heading text-base font-bold text-ink">
+                  <h3 className="font-heading text-base font-semibold text-[#06076A]">
                     Daftar Akun Petugas Operasional
                   </h3>
-                  <p className="mt-0.5 text-xs text-ink-muted">
-                    Pendaftaran akun bersifat tertutup oleh Dinas Kesehatan. Penonaktifan hanya
-                    mengunci akses login tanpa menghapus rekam jejak transaksi.
+                  <p className="mt-0.5 text-xs text-[#504B66]">
+                    Registrasi akun tertutup oleh Admin Dinkes tanpa menghapus rekam jejak transaksi
                   </p>
                 </div>
 
@@ -554,7 +554,8 @@ export function MasterDataPage() {
                   <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-initial">
                     <Search
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
+                      strokeWidth={1.5}
+                      className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#64748B]"
                     />
                     <input
                       id="staff-search"
@@ -562,8 +563,8 @@ export function MasterDataPage() {
                       aria-label="Cari nama, email dinas, atau NIP SIPA petugas"
                       value={staffSearch}
                       onChange={(e) => setStaffSearch(e.target.value)}
-                      placeholder="Cari nama, email, NIP/SIPA..."
-                      className="min-h-[44px] w-full rounded-full border border-slate-200 bg-[#F6F7F9] pl-9 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-indigo-500 focus:bg-white"
+                      placeholder="Cari nama atau NIP/SIPA"
+                      className="min-h-[44px] w-full rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] pl-9 pr-4 text-xs text-[#06076A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
                     />
                   </div>
 
@@ -572,7 +573,7 @@ export function MasterDataPage() {
                     aria-label="Filter role akun petugas"
                     value={staffRoleFilter}
                     onChange={(e) => setStaffRoleFilter(e.target.value)}
-                    className="focus:border-indigo-500"
+                    className="rounded-xl border-[#DCE6FA] bg-[#F6F8FC] text-[#06076A] focus:border-[#2563EB]"
                   >
                     <option value="all">Semua Role</option>
                     <option value="apoteker">Apoteker</option>
@@ -582,7 +583,7 @@ export function MasterDataPage() {
                   <Button
                     type="button"
                     onClick={handleOpenProvisionModal}
-                    className="min-h-[44px] rounded-full border border-indigo-600 bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
+                    className="min-h-[44px] rounded-xl border border-[#002CF3] bg-[#002CF3] px-4 text-xs font-semibold text-white hover:bg-[#06076A]"
                   >
                     + Daftarkan Petugas
                   </Button>
@@ -591,7 +592,7 @@ export function MasterDataPage() {
 
               <CardContent className="p-0">
                 {usersQuery.isLoading ? (
-                  <div className="p-5 text-xs text-ink-muted">Memuat daftar akun petugas...</div>
+                  <div className="p-5 text-xs text-[#64748B]">Memuat daftar akun petugas...</div>
                 ) : usersQuery.isError ? (
                   <div className="p-5">
                     <ErrorState
@@ -620,20 +621,20 @@ export function MasterDataPage() {
                       return (
                         <article
                           key={staff.id}
-                          className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4"
+                          className="flex flex-col gap-3 rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-4"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <h4 className="truncate font-heading text-sm font-bold text-ink">
+                              <h4 className="truncate font-heading text-sm font-semibold text-[#06076A]">
                                 {staff.name}
                               </h4>
-                              <p className="truncate font-mono text-xs text-ink-muted">
+                              <p className="truncate font-mono text-xs text-[#64748B]">
                                 {staff.email}
                               </p>
                             </div>
                             <span
                               className={cn(
-                                'shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                                'shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium',
                                 isActive
                                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                                   : 'border-red-200 bg-red-50 text-status-critical',
@@ -646,22 +647,22 @@ export function MasterDataPage() {
                           <div className="flex flex-wrap items-center gap-2 text-xs">
                             <span
                               className={cn(
-                                'rounded-full border px-2.5 py-0.5 font-semibold',
+                                'rounded-md border px-2 py-0.5 font-medium',
                                 staff.role === 'apoteker'
-                                  ? 'border-[#C7D2FE] bg-[#EEF2FF] text-indigo-700'
-                                  : 'border-slate-200 bg-white text-slate-700',
+                                  ? 'border-[#BFDBFE] bg-[#EFF4FF] text-[#06076A]'
+                                  : 'border-[#DCE6FA] bg-[#FDFEFE] text-[#504B66]',
                               )}
                             >
                               {staff.role === 'apoteker' ? 'Apoteker' : 'Kurir'}
                             </span>
-                            <span className="font-mono text-ink-muted">
+                            <span className="font-mono text-[#64748B]">
                               {staff.nip_sipa || '-'}
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
-                            <div className="text-xs text-ink-muted">
-                              <span className="font-medium text-ink">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE6FA]/80 pt-3">
+                            <div className="text-xs text-[#504B66]">
+                              <span className="font-medium text-[#06076A]">
                                 {staff.role === 'kurir'
                                   ? 'Lintas Unit'
                                   : staff.facility?.code || '-'}
@@ -681,7 +682,11 @@ export function MasterDataPage() {
                                   isActive: !isActive,
                                 })
                               }
-                              className="min-h-[44px] rounded-full px-4 text-xs font-semibold"
+                              className={cn(
+                                'min-h-[44px] rounded-xl px-4 text-xs font-semibold',
+                                !isActive &&
+                                  'border-[#BFDBFE] bg-[#EFF4FF] text-[#002CF3] hover:bg-[#DBEAFE]/70',
+                              )}
                             >
                               {isBusy
                                 ? 'Memproses...'
@@ -701,46 +706,46 @@ export function MasterDataPage() {
                         Daftar akun operasional Apoteker dan Kurir yang dikelola Admin Dinkes
                       </caption>
                       <thead>
-                        <tr className="border-b border-slate-200/80 bg-[#F8FAFC]">
+                        <tr className="border-b border-[#DCE6FA] bg-[#F6F8FC]">
                           <th
                             scope="col"
-                            className="px-3 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted lg:px-4"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
-                            Nama &amp; Email Dinas
+                            Nama &amp; email dinas
                           </th>
                           <th
                             scope="col"
-                            className="px-3 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted lg:px-4"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
                             Role
                           </th>
                           <th
                             scope="col"
-                            className="px-3 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted lg:px-4"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
                             NIP / SIPA
                           </th>
                           <th
                             scope="col"
-                            className="px-3 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted lg:px-4"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
-                            Penempatan Fasilitas
+                            Penempatan fasilitas
                           </th>
                           <th
                             scope="col"
-                            className="px-3 py-3 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted lg:px-4"
+                            className="px-4 py-3 font-heading text-xs font-medium text-[#64748B]"
                           >
                             Status
                           </th>
                           <th
                             scope="col"
-                            className="px-3 py-3 text-right font-heading text-xs font-bold uppercase tracking-wider text-ink-muted lg:px-4"
+                            className="px-4 py-3 text-right font-heading text-xs font-medium text-[#64748B]"
                           >
                             Aksi
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-[#E8EEF9]">
                         {filteredStaff.map((staff) => {
                           const isActive = staff.is_active !== false
                           const isBusy =
@@ -748,49 +753,49 @@ export function MasterDataPage() {
                           return (
                             <tr
                               key={staff.id}
-                              className="border-l-2 border-l-transparent transition-colors hover:border-l-indigo-600 hover:bg-[#EEF2FF]/45"
+                              className="border-l-2 border-l-transparent transition-colors hover:border-l-[#002CF3] hover:bg-[#F6F8FC]"
                             >
-                              <td className="px-3 py-3.5 align-middle lg:px-4">
-                                <div className="font-semibold text-ink">{staff.name}</div>
-                                <div className="font-mono text-xs text-ink-muted">
+                              <td className="px-4 py-3.5 align-middle">
+                                <div className="font-semibold text-[#06076A]">{staff.name}</div>
+                                <div className="font-mono text-xs text-[#64748B]">
                                   {staff.email}
                                 </div>
                               </td>
-                              <td className="px-3 py-3.5 align-middle lg:px-4">
+                              <td className="px-4 py-3.5 align-middle">
                                 <span
                                   className={cn(
-                                    'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                                    'inline-flex rounded-md border px-2 py-0.5 text-xs font-medium',
                                     staff.role === 'apoteker'
-                                      ? 'border-[#C7D2FE] bg-[#EEF2FF] text-indigo-700'
-                                      : 'border-slate-200 bg-[#F8FAFC] text-slate-700',
+                                      ? 'border-[#BFDBFE] bg-[#EFF4FF] text-[#06076A]'
+                                      : 'border-[#DCE6FA] bg-[#F6F8FC] text-[#504B66]',
                                   )}
                                 >
                                   {staff.role === 'apoteker' ? 'Apoteker' : 'Kurir'}
                                 </span>
                               </td>
-                              <td className="px-3 py-3.5 align-middle font-mono text-xs font-semibold text-[#16324F] lg:px-4">
+                              <td className="px-4 py-3.5 align-middle font-mono text-xs font-medium text-[#06076A]">
                                 {staff.nip_sipa || '-'}
                               </td>
-                              <td className="px-3 py-3.5 align-middle lg:px-4">
+                              <td className="px-4 py-3.5 align-middle">
                                 {staff.role === 'kurir' ? (
-                                  <span className="font-mono text-xs font-semibold text-ink-muted">
+                                  <span className="font-mono text-xs font-medium text-[#64748B]">
                                     Lintas Unit
                                   </span>
                                 ) : (
                                   <div>
-                                    <div className="font-mono text-xs font-semibold text-[#16324F]">
+                                    <div className="font-mono text-xs font-semibold text-[#002CF3]">
                                       {staff.facility?.code || '-'}
                                     </div>
-                                    <div className="text-xs text-ink-muted">
+                                    <div className="text-xs text-[#64748B]">
                                       {staff.facility?.name || 'Belum ditetapkan'}
                                     </div>
                                   </div>
                                 )}
                               </td>
-                              <td className="px-3 py-3.5 align-middle lg:px-4">
+                              <td className="px-4 py-3.5 align-middle">
                                 <span
                                   className={cn(
-                                    'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                                    'inline-flex rounded-md border px-2 py-0.5 text-xs font-medium',
                                     isActive
                                       ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                                       : 'border-red-200 bg-red-50 text-status-critical',
@@ -799,12 +804,12 @@ export function MasterDataPage() {
                                   {isActive ? 'Aktif' : 'Nonaktif'}
                                 </span>
                                 {!isActive && staff.deactivated_at && (
-                                  <div className="mt-0.5 font-mono text-[10px] text-ink-muted">
+                                  <div className="mt-1 font-mono text-[11px] text-[#64748B]">
                                     {formatDateTimeID(staff.deactivated_at)}
                                   </div>
                                 )}
                               </td>
-                              <td className="px-3 py-3.5 text-right align-middle lg:px-4">
+                              <td className="px-4 py-3.5 text-right align-middle">
                                 <Button
                                   type="button"
                                   variant={isActive ? 'dangerOutline' : 'outline'}
@@ -816,9 +821,9 @@ export function MasterDataPage() {
                                     })
                                   }
                                   className={cn(
-                                    'min-h-[44px] rounded-full px-4 text-xs font-semibold',
+                                    'min-h-[44px] rounded-xl px-4 text-xs font-semibold',
                                     !isActive &&
-                                      'border-[#C7D2FE] bg-[#EEF2FF] text-indigo-700 hover:bg-indigo-100',
+                                      'border-[#BFDBFE] bg-[#EFF4FF] text-[#002CF3] hover:bg-[#DBEAFE]/70',
                                   )}
                                 >
                                   {isBusy
@@ -846,7 +851,7 @@ export function MasterDataPage() {
         open={provisionOpen}
         onOpenChange={setProvisionOpen}
         title="Daftarkan Akun Petugas Baru"
-        description="Registrasi resmi akun Apoteker Puskesmas atau Kurir Logistik oleh Admin Dinkes."
+        description="Registrasi resmi akun Apoteker Puskesmas atau Kurir Logistik oleh Admin Dinkes"
       >
         <form
           onSubmit={handleSubmit((values) => createUserMutation.mutate(values))}
@@ -856,7 +861,7 @@ export function MasterDataPage() {
           <FormField
             id="staff-name"
             label="Nama Lengkap"
-            placeholder="Contoh: Apt. Sari Wulandari, S.Farm"
+            placeholder="Apt. Sari Wulandari, S.Farm"
             error={errors.name?.message}
             {...register('name')}
           />
@@ -865,7 +870,7 @@ export function MasterDataPage() {
             id="staff-email"
             type="email"
             label="Email Dinas"
-            placeholder="Contoh: apoteker.gayamsari@palung.local"
+            placeholder="apoteker.gayamsari@palung.local"
             error={errors.email?.message}
             {...register('email')}
           />
@@ -874,14 +879,14 @@ export function MasterDataPage() {
             <FormField
               id="staff-nip-sipa"
               label="NIP / Nomor SIPA"
-              placeholder="Contoh: SIPA-3374/2026/0991"
+              placeholder="SIPA-3374/2026/0991"
               inputClassName="font-mono"
               error={errors.nip_sipa?.message}
               {...register('nip_sipa')}
             />
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="staff-role" className="block text-sm font-medium text-slate-900">
+              <label htmlFor="staff-role" className="block text-sm font-medium text-[#06076A]">
                 Role Petugas
               </label>
               <select
@@ -889,7 +894,7 @@ export function MasterDataPage() {
                 {...register('role', {
                   onChange: (e) => handleRoleChange(e.target.value),
                 })}
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500"
+                className="min-h-[44px] w-full rounded-xl border border-[#DCE6FA] bg-[#FDFEFE] px-3 text-sm text-[#06076A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
               >
                 <option value="apoteker">Apoteker Puskesmas</option>
                 <option value="kurir">Kurir Logistik (Lintas Unit)</option>
@@ -903,7 +908,7 @@ export function MasterDataPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="staff-facility" className="block text-sm font-medium text-slate-900">
+            <label htmlFor="staff-facility" className="block text-sm font-medium text-[#06076A]">
               Penempatan Puskesmas
             </label>
             <select
@@ -912,17 +917,17 @@ export function MasterDataPage() {
               aria-invalid={errors.facility_id ? 'true' : undefined}
               {...register('facility_id')}
               className={cn(
-                'min-h-[44px] w-full rounded-xl border px-3 text-sm transition-colors',
+                'min-h-[44px] w-full rounded-xl border px-3 text-sm transition-colors focus:outline-none',
                 watchedRole === 'kurir'
-                  ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500'
-                  : 'border-slate-300 bg-white text-slate-900 focus:border-indigo-500',
+                  ? 'cursor-not-allowed border-[#DCE6FA] bg-[#F6F8FC] text-[#64748B]'
+                  : 'border-[#DCE6FA] bg-[#FDFEFE] text-[#06076A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15',
               )}
             >
               {watchedRole === 'kurir' ? (
                 <option value="">Lintas Unit (Tidak terikat 1 Puskesmas)</option>
               ) : (
                 <>
-                  <option value="">Pilih Puskesmas penempatan...</option>
+                  <option value="">Pilih Puskesmas penempatan</option>
                   {puskesmasFacilities.map((fac) => (
                     <option key={fac.id} value={String(fac.id)}>
                       {fac.code} &middot; {fac.name}
@@ -932,7 +937,7 @@ export function MasterDataPage() {
               )}
             </select>
             {watchedRole === 'kurir' && (
-              <p className="text-xs text-ink-muted">
+              <p className="text-xs text-[#64748B]">
                 Penempatan fasilitas otomatis dinonaktifkan karena Kurir bertugas lintas unit.
               </p>
             )}
@@ -945,7 +950,7 @@ export function MasterDataPage() {
 
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label htmlFor="staff-password" className="block text-sm font-medium text-slate-900">
+              <label htmlFor="staff-password" className="block text-sm font-medium text-[#06076A]">
                 Kata Sandi Sementara
               </label>
               <Button
@@ -956,7 +961,7 @@ export function MasterDataPage() {
                   const generated = generateTempPassword()
                   setValue('temp_password', generated, { shouldValidate: true })
                 }}
-                className="min-h-[44px] rounded-full border-[#C7D2FE] bg-[#EEF2FF] px-3.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                className="min-h-[44px] rounded-xl border-[#BFDBFE] bg-[#EFF4FF] px-3.5 text-xs font-semibold text-[#002CF3] hover:bg-[#DBEAFE]/70"
               >
                 Generate Sandi
               </Button>
@@ -968,10 +973,10 @@ export function MasterDataPage() {
               aria-invalid={errors.temp_password ? 'true' : undefined}
               {...register('temp_password')}
               className={cn(
-                'min-h-[44px] w-full rounded-xl border bg-white px-3.5 py-2 font-mono text-sm text-slate-900 placeholder:font-sans placeholder:text-slate-500',
+                'min-h-[44px] w-full rounded-xl border bg-[#FDFEFE] px-3.5 py-2 font-mono text-sm text-[#06076A] placeholder:font-sans placeholder:text-[#64748B] focus:outline-none focus:ring-2',
                 errors.temp_password
-                  ? 'border-status-critical focus:border-status-critical'
-                  : 'border-slate-300 focus:border-indigo-500',
+                  ? 'border-status-critical focus:border-status-critical focus:ring-red-600/15'
+                  : 'border-[#DCE6FA] focus:border-[#2563EB] focus:ring-[#2563EB]/15',
               )}
             />
             {errors.temp_password?.message && (
@@ -979,25 +984,24 @@ export function MasterDataPage() {
                 {errors.temp_password.message}
               </p>
             )}
-            <p className="rounded-2xl border border-[#C7D2FE] bg-[#EEF2FF]/70 px-3.5 py-2.5 text-xs text-indigo-900">
-              Catatan keamanan: Petugas wajib mengganti kata sandi sementara ini saat login
-              pertama.
+            <p className="rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] px-3.5 py-2.5 text-xs text-[#504B66]">
+              Catatan keamanan: Petugas wajib mengganti kata sandi sementara ini saat login pertama.
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[#DCE6FA]/70 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => setProvisionOpen(false)}
-              className="min-h-[44px] rounded-full px-4"
+              className="min-h-[44px] rounded-xl border-[#DCE6FA] px-4 text-[#06076A]"
             >
               Batal
             </Button>
             <Button
               type="submit"
               disabled={createUserMutation.isPending}
-              className="min-h-[44px] rounded-full border border-indigo-600 bg-indigo-600 px-5 text-xs font-semibold text-white hover:bg-indigo-700 sm:text-sm"
+              className="min-h-[44px] rounded-xl border border-[#002CF3] bg-[#002CF3] px-5 text-xs font-semibold text-white hover:bg-[#06076A] sm:text-sm"
             >
               {createUserMutation.isPending ? 'Menyimpan...' : 'Simpan & Aktifkan Akun'}
             </Button>

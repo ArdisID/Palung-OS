@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="palung-fav-grad" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B76F6" />
+      <stop offset="100%" stop-color="#002CF3" />
+    </linearGradient>
+    <mask id="palung-fav-mask">
+      <rect width="64" height="64" fill="white" />
+      <rect x="21" y="21" width="24" height="9" rx="2.5" fill="black" />
+      <rect x="21" y="27" width="3" height="3" fill="black" />
+      <rect x="29" y="14" width="9" height="24" rx="2.5" fill="black" />
+    </mask>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+  <g transform="translate(8 8) scale(0.75)">
+    <path
+      d="M 12 6 H 32 A 20 20 0 0 1 32 46 H 29 V 38 L 21 30 V 58 H 12 Z"
+      fill="url(#palung-fav-grad)"
+      mask="url(#palung-fav-mask)"
+    />
+    <polygon points="21,30 29,30 29,38" fill="#38BDF8" />
+  </g>
+</svg>

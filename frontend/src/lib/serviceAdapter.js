@@ -179,7 +179,7 @@ export const authService = {
       email: target.email,
       phone: target.phone || null,
       work_shift: target.work_shift || null,
-      avatar_theme: target.avatar_theme || 'ink_lime',
+      avatar_theme: target.avatar_theme || 'civic_blue',
       has_custom_avatar: Boolean(target.avatar_url),
     }
 
@@ -188,7 +188,7 @@ export const authService = {
     target.email = normalizedEmail || target.email
     target.phone = updates.phone?.trim() || ''
     target.work_shift = updates.work_shift?.trim() || ''
-    target.avatar_theme = updates.avatar_theme || 'ink_lime'
+    target.avatar_theme = updates.avatar_theme || 'civic_blue'
     target.avatar_initials = updates.avatar_initials?.trim().toUpperCase().slice(0, 2) || ''
     target.avatar_url = updates.avatar_url || null
 

@@ -150,7 +150,7 @@ export function AuditLogsPage() {
         accessorKey: 'created_at',
         header: 'Waktu',
         cell: (info) => (
-          <span className="font-mono text-xs text-slate-700">
+          <span className="font-mono text-xs tabular-nums text-[#504B66]">
             {formatDateTimeID(info.getValue())}
           </span>
         ),
@@ -160,8 +160,8 @@ export function AuditLogsPage() {
         header: 'Aktor',
         cell: (info) => (
           <div>
-            <div className="font-medium text-slate-900">{info.getValue()}</div>
-            <div className="text-xs text-slate-600">
+            <div className="font-semibold text-[#06076A]">{info.getValue()}</div>
+            <div className="text-xs text-[#64748B]">
               {formatRoleLabel(info.row.original.actor_role)}
             </div>
           </div>
@@ -170,22 +170,22 @@ export function AuditLogsPage() {
       {
         id: 'action',
         accessorFn: (row) => formatActionLabel(row.action),
-        header: 'Aksi Tercatat',
+        header: 'Aksi tercatat',
         cell: (info) => (
-          <span className="inline-block rounded-full border border-slate-200 bg-mist px-3 py-1 text-xs font-semibold text-ink">
+          <span className="inline-block rounded-md border border-[#DCE6FA] bg-[#F6F8FC] px-2.5 py-1 text-xs font-medium text-[#06076A]">
             {info.getValue()}
           </span>
         ),
       },
       {
         accessorKey: 'entity_id',
-        header: 'Referensi Entitas',
+        header: 'Referensi entitas',
         cell: (info) => (
           <div>
-            <div className="font-mono text-xs font-semibold text-[#16324F]">
+            <div className="font-mono text-xs font-semibold text-[#002CF3]">
               {info.getValue()}
             </div>
-            <div className="text-xs text-slate-600">
+            <div className="text-xs text-[#64748B]">
               {formatEntityLabel(info.row.original.entity_type)}
             </div>
           </div>
@@ -193,13 +193,13 @@ export function AuditLogsPage() {
       },
       {
         id: 'detail',
-        header: 'Perubahan Data',
+        header: 'Perubahan data',
         enableSorting: false,
         cell: (info) => (
           <Button
             variant="outline"
             onClick={() => setSelectedLog(info.row.original)}
-            className="min-h-[44px] rounded-full border-slate-200 bg-white px-4 text-xs font-semibold text-ink hover:border-blue-200/80 hover:bg-[#EFF6FF] hover:text-[#16324F]"
+            className="min-h-[44px] rounded-lg border-[#DCE6FA] bg-[#FDFEFE] px-4 text-xs font-semibold text-[#06076A] hover:border-[#2563EB] hover:bg-[#EFF4FF] hover:text-[#002CF3]"
           >
             Lihat Diff
           </Button>
@@ -281,73 +281,76 @@ export function AuditLogsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-[-0.02em] text-ink sm:text-[28px]">
+          <h1 className="font-heading text-2xl font-semibold tracking-[-0.015em] text-[#06076A] sm:text-[28px]">
             Audit Trail Explorer (Append-Only)
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Jejak permanen seluruh mutasi stok, persetujuan redistribusi, dan verifikasi kurir untuk
-            akuntabilitas inspektorat.
+          <p className="mt-1 text-sm text-[#504B66]">
+            Jejak permanen mutasi stok, persetujuan redistribusi, dan verifikasi kurir untuk
+            inspektorat
           </p>
         </div>
-        <span className="inline-flex items-center rounded-full border border-blue-200/80 bg-[#EFF6FF] px-3.5 py-2 font-mono text-xs font-semibold text-[#16324F]">
-          {USE_MOCK ? '[DATA SIMULASI] · APPEND-ONLY' : 'APPEND-ONLY'}
+        <span className="font-mono text-xs text-[#64748B]">
+          {USE_MOCK ? '[DATA SIMULASI] · Append-Only' : 'Append-Only'}
         </span>
       </div>
 
       {/* Compact 4-Column Summary Strip */}
       <section aria-label="Ringkasan log audit">
         <h2 className="sr-only">Ringkasan Log Audit</h2>
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[24px] border border-slate-200/80 bg-slate-200/70 shadow-card lg:grid-cols-4">
-          <div className="bg-white p-4 sm:p-5">
-            <div className="text-xs font-medium text-ink-muted">Total Log Tercatat</div>
-            <div className="mt-1 font-heading text-2xl font-bold tabular-nums text-[#16324F] sm:text-3xl">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#DCE6FA] bg-[#DCE6FA] shadow-card lg:grid-cols-4">
+          <div className="bg-[#FDFEFE] p-5">
+            <div className="text-xs font-medium text-[#64748B]">Total Log Tercatat</div>
+            <div className="mt-1.5 font-heading text-[28px] font-medium leading-none tabular-nums text-[#002CF3]">
               {allLogs.length}
             </div>
-            <div className="mt-1 text-xs text-ink-muted">Jejak permanen tanpa opsi hapus</div>
+            <div className="mt-1.5 text-xs text-[#64748B]">Jejak permanen tanpa opsi hapus</div>
           </div>
 
-          <div className="bg-white p-4 sm:p-5">
-            <div className="text-xs font-medium text-ink-muted">Aksi Redistribusi</div>
-            <div className="mt-1 font-heading text-2xl font-bold tabular-nums text-brand-700 sm:text-3xl">
+          <div className="bg-[#FDFEFE] p-5">
+            <div className="text-xs font-medium text-[#64748B]">Aksi Redistribusi</div>
+            <div className="mt-1.5 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
               {redistEvents}
             </div>
-            <div className="mt-1 text-xs text-ink-muted">Pengajuan, approval, dan tolak</div>
+            <div className="mt-1.5 text-xs text-[#64748B]">Pengajuan, approval, dan tolak</div>
           </div>
 
-          <div className="bg-white p-4 sm:p-5">
-            <div className="text-xs font-medium text-ink-muted">Verifikasi OCR</div>
-            <div className="mt-1 font-heading text-2xl font-bold tabular-nums text-status-safe sm:text-3xl">
+          <div className="bg-[#FDFEFE] p-5">
+            <div className="text-xs font-medium text-[#64748B]">Verifikasi OCR</div>
+            <div className="mt-1.5 font-heading text-[28px] font-medium leading-none tabular-nums text-status-safe">
               {ocrEvents}
             </div>
-            <div className="mt-1 text-xs text-ink-muted">Batch terverifikasi Apoteker</div>
+            <div className="mt-1.5 text-xs text-[#64748B]">Batch terverifikasi Apoteker</div>
           </div>
 
-          <div className="bg-white p-4 sm:p-5">
-            <div className="text-xs font-medium text-ink-muted">Aktor Aktif</div>
-            <div className="mt-1 font-heading text-2xl font-bold tabular-nums text-[#1D4ED8] sm:text-3xl">
+          <div className="bg-[#FDFEFE] p-5">
+            <div className="text-xs font-medium text-[#64748B]">Aktor Aktif</div>
+            <div className="mt-1.5 font-heading text-[28px] font-medium leading-none tabular-nums text-[#06076A]">
               {uniqueActors}
             </div>
-            <div className="mt-1 text-xs text-ink-muted">Pengguna tercatat lintas peran</div>
+            <div className="mt-1.5 text-xs text-[#64748B]">Pengguna tercatat lintas peran</div>
           </div>
         </div>
       </section>
 
-      <Card className="overflow-hidden rounded-[24px]">
-        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <Card className="overflow-hidden rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] shadow-card">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-[#DCE6FA]/80 pb-4">
           <div>
-            <CardTitle as="h2">Riwayat Mutasi &amp; Otorisasi</CardTitle>
-            <CardDescription className="text-xs text-ink-muted">
-              Menampilkan {rows.length} catatan audit terurut dari yang paling baru.
+            <CardTitle as="h2" className="text-base font-semibold text-[#06076A]">
+              Riwayat Mutasi &amp; Otorisasi
+            </CardTitle>
+            <CardDescription className="text-xs text-[#504B66]">
+              Menampilkan {rows.length} catatan audit terurut dari yang paling baru
             </CardDescription>
           </div>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <div className="relative min-w-0 flex-1 sm:flex-initial">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
+                strokeWidth={1.5}
+                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#64748B]"
               />
               <input
                 id="audit-search"
@@ -355,8 +358,8 @@ export function AuditLogsPage() {
                 aria-label="Cari Aktor, Aksi, atau Referensi"
                 value={globalFilter}
                 onChange={(e) => setGlobalFilter(e.target.value)}
-                placeholder="Cari aktor atau kode..."
-                className="min-h-[44px] w-full rounded-full border border-slate-200 bg-[#F6F7F9] pl-9 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-[#16324F] focus:bg-white sm:w-56"
+                placeholder="Cari aktor atau kode"
+                className="min-h-[44px] w-full rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] pl-9 pr-4 text-xs text-[#06076A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 sm:w-56"
               />
             </div>
 
@@ -365,6 +368,7 @@ export function AuditLogsPage() {
               aria-label="Filter Role Aktor"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
+              className="rounded-xl border-[#DCE6FA] bg-[#F6F8FC] text-[#06076A] focus:border-[#2563EB]"
             >
               <option value="all">Semua Role</option>
               <option value="admin_dinkes">Admin Dinkes</option>
@@ -377,9 +381,9 @@ export function AuditLogsPage() {
               variant="outline"
               disabled={rows.length === 0}
               onClick={handleExportCsv}
-              className="min-h-[44px] rounded-full border-[#C7D2FE] bg-[#EEF2FF] px-4 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+              className="min-h-[44px] rounded-xl border-[#BFDBFE] bg-[#EFF4FF] px-4 text-xs font-semibold text-[#002CF3] hover:bg-[#DBEAFE]/70"
             >
-              <Download data-icon="inline-start" aria-hidden="true" />
+              <Download data-icon="inline-start" strokeWidth={1.5} aria-hidden="true" />
               <span>Ekspor CSV</span>
             </Button>
           </div>
@@ -399,39 +403,39 @@ export function AuditLogsPage() {
               />
             </div>
           ) : !isSmOrUp ? (
-            <div className="flex flex-col gap-2.5 p-4">
+            <div className="flex flex-col gap-3 p-4">
               {rows.map((row) => {
                 const log = row.original
                 return (
                   <article
                     key={row.id}
-                    className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5"
+                    className="flex flex-col gap-3 rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+                      <span className="rounded-md border border-[#DCE6FA] bg-[#FDFEFE] px-2.5 py-0.5 text-[11px] font-medium text-[#06076A]">
                         {formatActionLabel(log.action)}
                       </span>
-                      <span className="font-mono text-[11px] text-ink-muted">
+                      <span className="font-mono text-[11px] tabular-nums text-[#64748B]">
                         {formatDateTimeID(log.created_at)}
                       </span>
                     </div>
 
                     <div>
-                      <div className="text-sm font-semibold text-ink">{log.actor_name}</div>
-                      <div className="text-xs text-ink-muted">
+                      <div className="text-sm font-semibold text-[#06076A]">{log.actor_name}</div>
+                      <div className="text-xs text-[#64748B]">
                         {formatRoleLabel(log.actor_role)} &middot;{' '}
                         {formatEntityLabel(log.entity_type)}
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
-                      <span className="font-mono text-xs font-semibold text-[#16324F]">
+                    <div className="flex items-center justify-between gap-2 border-t border-[#DCE6FA]/80 pt-3">
+                      <span className="font-mono text-xs font-semibold text-[#002CF3]">
                         {log.entity_id}
                       </span>
                       <Button
                         variant="outline"
                         onClick={() => setSelectedLog(log)}
-                        className="min-h-[44px] rounded-full border-slate-200 bg-white px-4 text-xs font-semibold text-ink hover:border-blue-200/80 hover:bg-[#EFF6FF] hover:text-[#16324F]"
+                        className="min-h-[44px] rounded-lg border-[#DCE6FA] bg-[#FDFEFE] px-4 text-xs font-semibold text-[#06076A] hover:border-[#2563EB] hover:bg-[#EFF4FF] hover:text-[#002CF3]"
                       >
                         Lihat Diff
                       </Button>
@@ -447,9 +451,9 @@ export function AuditLogsPage() {
                   Tabel catatan Audit Trail append-only untuk mutasi stok, redistribusi, dan
                   verifikasi kurir
                 </caption>
-                <thead className="sticky top-0 z-10 bg-[#F8FAFC]">
+                <thead className="sticky top-0 z-10 bg-[#F6F8FC]">
                   {table.getHeaderGroups().map((headerGroup) => (
-                    <tr key={headerGroup.id} className="border-b border-slate-200/80">
+                    <tr key={headerGroup.id} className="border-b border-[#DCE6FA]">
                       {headerGroup.headers.map((header) => {
                         const canSort = header.column.getCanSort()
                         const sorted = header.column.getIsSorted()
@@ -465,16 +469,16 @@ export function AuditLogsPage() {
                             key={header.id}
                             scope="col"
                             aria-sort={ariaSort}
-                            className="px-4 py-2 font-heading text-xs font-bold uppercase tracking-wider text-ink-muted"
+                            className="px-4 py-2 font-heading text-xs font-medium text-[#64748B]"
                           >
                             {canSort ? (
                               <button
                                 type="button"
                                 onClick={header.column.getToggleSortingHandler()}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 text-left font-heading text-xs font-bold uppercase tracking-wider text-ink-muted transition-colors hover:text-[#16324F]"
+                                className="inline-flex min-h-[44px] items-center gap-1.5 text-left font-heading text-xs font-medium text-[#64748B] transition-colors hover:text-[#06076A]"
                               >
                                 <table.FlexRender header={header} />
-                                <ArrowUpDown className="size-3.5 shrink-0" aria-hidden="true" />
+                                <ArrowUpDown className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                               </button>
                             ) : (
                               <span className="inline-flex min-h-[44px] items-center">
@@ -487,11 +491,11 @@ export function AuditLogsPage() {
                     </tr>
                   ))}
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E8EEF9]">
                   {rows.map((row) => (
                     <tr
                       key={row.id}
-                      className="border-l-2 border-l-transparent transition-colors hover:border-l-[#1D4ED8] hover:bg-[#EFF6FF]/60"
+                      className="border-l-2 border-l-transparent transition-colors hover:border-l-[#002CF3] hover:bg-[#F6F8FC]"
                     >
                       {row.getAllCells().map((cell) => (
                         <td key={cell.id} className="px-4 py-3.5 align-middle">
@@ -523,24 +527,24 @@ export function AuditLogsPage() {
         {selectedLog && (
           <div className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200/80 bg-[#F6F7F9] p-4">
-                <div className="font-mono text-xs font-semibold text-ink-muted">
+              <div className="rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] p-4">
+                <div className="font-mono text-xs font-semibold text-[#504B66]">
                   Nilai Sebelum (Old)
                 </div>
-                <pre className="mt-2 overflow-x-auto font-mono text-xs text-ink">
+                <pre className="mt-2 overflow-x-auto font-mono text-xs text-[#06076A]">
                   {JSON.stringify(selectedLog.old_values, null, 2) || 'null'}
                 </pre>
               </div>
-              <div className="rounded-2xl border border-blue-200/80 bg-[#EFF6FF] p-4 text-ink">
-                <div className="font-mono text-xs font-semibold text-[#16324F]">
+              <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF4FF]/70 p-4 text-[#06076A]">
+                <div className="font-mono text-xs font-semibold text-[#002CF3]">
                   Nilai Sesudah (New)
                 </div>
-                <pre className="mt-2 overflow-x-auto font-mono text-xs text-slate-900">
+                <pre className="mt-2 overflow-x-auto font-mono text-xs text-[#06076A]">
                   {JSON.stringify(selectedLog.new_values, null, 2)}
                 </pre>
               </div>
             </div>
-            <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3 font-mono text-xs text-ink-muted">
+            <div className="flex flex-wrap justify-between gap-2 border-t border-[#DCE6FA]/70 pt-3 font-mono text-xs text-[#64748B]">
               <span>Integritas: Append-Only (Read-Only)</span>
               <span>Waktu: {formatDateTimeID(selectedLog.created_at)}</span>
             </div>

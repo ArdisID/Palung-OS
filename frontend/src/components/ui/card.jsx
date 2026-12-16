@@ -1,12 +1,18 @@
 import { forwardRef } from 'react'
 import { cn } from '@/lib/utils'
 
-export const Card = forwardRef(function Card({ className, ...props }, ref) {
+export const Card = forwardRef(function Card(
+  { className, variant = 'default', ...props },
+  ref,
+) {
   return (
     <div
       ref={ref}
       className={cn(
-        'rounded-3xl border border-slate-200/80 bg-white text-ink shadow-card',
+        'rounded-3xl border shadow-card',
+        variant === 'obsidian'
+          ? 'border-slate-800 bg-[#0B1120] text-white shadow-[0_24px_60px_rgba(11,17,32,0.16)]'
+          : 'border-slate-200/80 bg-white text-ink',
         className,
       )}
       {...props}

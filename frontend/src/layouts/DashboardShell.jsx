@@ -55,9 +55,9 @@ function AlertsPopover({
             hoverClass,
           )}
         >
-          <Bell className="size-4" aria-hidden="true" />
+          <Bell className="size-4" strokeWidth={1.5} aria-hidden="true" />
           {criticalCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-status-critical font-mono text-[10px] font-bold text-white">
+            <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-status-critical font-mono text-[10px] font-semibold text-white">
               {criticalCount}
             </span>
           )}
@@ -65,11 +65,11 @@ function AlertsPopover({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-80 max-w-[calc(100vw-1.5rem)] rounded-3xl border-slate-200/80 p-4 shadow-float-lg"
+        className="w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] p-4 shadow-[0_8px_24px_rgba(6,7,106,0.08)]"
       >
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-heading text-sm font-bold text-ink">
+            <span className="font-heading text-sm font-semibold text-[#06076A]">
               Peringatan Operasional
             </span>
             <Badge variant={criticalCount > 0 ? 'critical' : 'safe'}>
@@ -77,9 +77,9 @@ function AlertsPopover({
             </Badge>
           </div>
 
-          <p className="text-xs text-ink-muted">
-            Terdapat {criticalCount} batch berstatus Kritis (DOI &le; 7 hari) dan{' '}
-            {activeRedistCount} redistribusi aktif dalam pantauan.
+          <p className="text-xs text-[#504B66]">
+            {criticalCount} batch berstatus Kritis (DOI &le; 7 hari) dan{' '}
+            {activeRedistCount} redistribusi aktif dalam pantauan
           </p>
 
           {criticalItems.length > 0 && (
@@ -96,15 +96,15 @@ function AlertsPopover({
                   className="flex items-center justify-between gap-2 rounded-xl border border-red-200/70 bg-red-50/60 px-3 py-2 text-xs transition-colors hover:bg-red-50"
                 >
                   <div className="min-w-0">
-                    <div className="truncate font-semibold text-ink">
+                    <div className="truncate font-semibold text-[#06076A]">
                       {batch.medicine?.generic_name}
                     </div>
-                    <div className="truncate font-mono text-[11px] text-ink-muted">
+                    <div className="truncate font-mono text-[11px] text-[#64748B]">
                       {batch.batch_number} &middot;{' '}
                       {batch.facility?.name?.replace('Puskesmas ', '')}
                     </div>
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] font-bold text-status-critical">
+                  <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-status-critical">
                     {batch.doi} hr
                   </span>
                 </Link>
@@ -116,11 +116,11 @@ function AlertsPopover({
             to={role === 'admin_dinkes' ? '/dinkes/command-center' : '/apoteker/redistribusi'}
             onClick={() => setAlertsOpen(false)}
             className={cn(
-              'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-colors',
+              'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white transition-colors',
               ctaClass,
             )}
           >
-            <AlertTriangle className="size-3.5 text-white/90" aria-hidden="true" />
+            <AlertTriangle className="size-4 text-white/90" strokeWidth={1.5} aria-hidden="true" />
             <span>Tinjau Sekarang</span>
           </Link>
         </div>
@@ -145,7 +145,7 @@ function HeaderActionCluster({
   criticalItems,
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-1.5 lg:gap-1 xl:gap-2">
+    <div className="flex shrink-0 items-center gap-2 lg:gap-1 xl:gap-2">
       <Popover open={searchOpen} onOpenChange={setSearchOpen}>
         <PopoverTrigger asChild>
           <button
@@ -157,12 +157,12 @@ function HeaderActionCluster({
               shell.iconHover,
             )}
           >
-            <Search className="size-4" aria-hidden="true" />
+            <Search className="size-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </PopoverTrigger>
         <PopoverContent
           align="end"
-          className="w-80 max-w-[calc(100vw-1.5rem)] rounded-3xl border-slate-200/90 bg-white p-3.5 shadow-float-lg"
+          className="w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl border-[#DCE6FA] bg-[#FDFEFE] p-4 shadow-[0_8px_24px_rgba(6,7,106,0.08)]"
         >
           <form
             onSubmit={(e) => {
@@ -171,7 +171,7 @@ function HeaderActionCluster({
             }}
             className="flex flex-col gap-2"
           >
-            <label htmlFor="workspace-header-search" className="text-xs font-semibold text-ink">
+            <label htmlFor="workspace-header-search" className="text-xs font-semibold text-[#06076A]">
               {shell.searchPrompt}
             </label>
             <div className="flex gap-2">
@@ -182,13 +182,13 @@ function HeaderActionCluster({
                 onChange={(e) => setQuickQuery(e.target.value)}
                 placeholder={shell.searchPlaceholder}
                 className={cn(
-                  'min-h-[44px] flex-1 rounded-full border border-slate-200 bg-[#F6F7F9] px-3.5 text-xs text-ink placeholder:text-slate-500',
+                  'min-h-[44px] flex-1 rounded-xl border border-slate-200 bg-[#F6F8FC] px-3.5 text-xs text-[#06076A] placeholder:text-[#64748B]',
                   shell.inputFocus,
                 )}
               />
               <Button
                 type="submit"
-                className={cn('min-h-[44px] rounded-full px-4 text-xs font-semibold', shell.primaryBtn)}
+                className={cn('min-h-[44px] rounded-xl px-4 text-xs font-semibold', shell.primaryBtn)}
               >
                 Cari
               </Button>
@@ -209,7 +209,7 @@ function HeaderActionCluster({
                 shell.iconHover,
               )}
             >
-              <RotateCcw aria-hidden="true" />
+              <RotateCcw className="size-4" strokeWidth={1.5} aria-hidden="true" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>Reset Simulasi</TooltipContent>
@@ -236,7 +236,9 @@ function buildShellTheme(user, facility) {
   if (user?.role === 'admin_dinkes') {
     return {
       scopeClass: 'dinkes-light-scope',
-      canvasBg: 'bg-[#F6F7F9]',
+      canvasBg: 'bg-[#F6F8FC]',
+      headerBg: 'border-[#DCE6FA] bg-[#FDFEFE]',
+      navBg: 'border-[#DCE6FA] bg-[#F1F5FD]',
       homePath: '/dinkes/command-center',
       homeAriaLabel: 'Beranda Admin Dinkes PALUNG-OS',
       navAriaLabel: 'Navigasi Admin Dinkes',
@@ -247,26 +249,30 @@ function buildShellTheme(user, facility) {
       mobileTitle: 'Admin Dinkes',
       subtitle: facility?.code || 'Dinas Kesehatan',
       searchLabel: 'Cari log audit atau kode transfer',
-      searchPrompt: 'Cari Log Audit atau Referensi Transfer',
-      searchPlaceholder: 'Contoh: REDIST, Hendra...',
-      activePill: 'border-[#0B1120] bg-[#0B1120] shadow-sm',
+      searchPrompt: 'Cari Log Audit atau Kode Transfer',
+      searchPlaceholder: 'REDIST, hendra, RDT-2026',
+      activePill: 'border-[#002CF3] bg-[#002CF3] shadow-xs',
       activeText: 'text-white',
+      inactiveText: 'text-[#504B66] hover:text-[#06076A]',
       activeIcon: 'text-white',
-      mobileSubtitleClass: 'text-[#16324F]',
-      focusRing: 'focus-visible:ring-[#16324F]',
-      iconHover: 'hover:border-blue-200 hover:bg-[#EFF6FF]/80 hover:text-[#16324F]',
-      switcherBtn: 'border-blue-200/80 bg-[#EFF6FF]/90 text-[#16324F] hover:bg-[#DBEAFE]/70',
-      switcherItemActive: 'border-blue-200/90 bg-[#EFF6FF] text-[#16324F]',
-      switcherCheck: 'text-[#1D4ED8]',
-      primaryBtn: 'border-[#0B1120] bg-[#0B1120] text-white hover:bg-slate-800',
-      inputFocus: 'focus:border-[#16324F] focus:bg-white',
+      inactiveIcon: 'text-[#64748B]',
+      mobileSubtitleClass: 'text-[#2563EB]',
+      focusRing: 'focus-visible:ring-[#002CF3]',
+      iconHover: 'border-[#DCE6FA] text-[#06076A] hover:border-[#93C5FD] hover:bg-[#EFF4FF] hover:text-[#002CF3]',
+      switcherBtn: 'border-[#DCE6FA] bg-[#EFF4FF] text-[#06076A] hover:bg-[#DBEAFE]/70',
+      switcherItemActive: 'border-[#BFDBFE] bg-[#EFF4FF] text-[#06076A]',
+      switcherCheck: 'text-[#002CF3]',
+      primaryBtn: 'border-[#002CF3] bg-[#002CF3] text-white hover:bg-[#06076A]',
+      inputFocus: 'focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15',
     }
   }
 
   const theme = getApotekerTheme(user)
   return {
     scopeClass: theme.isSurplus ? 'apoteker-sky-scope' : 'apoteker-lime-scope',
-    canvasBg: 'bg-[#F9FAFB]',
+    canvasBg: 'bg-[#F6F8FC]',
+    headerBg: 'border-[#DCE6FA] bg-[#FDFEFE]',
+    navBg: 'border-[#DCE6FA] bg-[#F1F5FD]',
     homePath: '/apoteker/inventaris',
     homeAriaLabel: 'Beranda Apoteker PALUNG-OS',
     navAriaLabel: 'Navigasi Apoteker',
@@ -278,16 +284,18 @@ function buildShellTheme(user, facility) {
     subtitle: facility?.code || 'Farmasi PKM',
     searchLabel: 'Cari obat, nomor batch, atau referensi',
     searchPrompt: 'Cari Obat atau Nomor Batch',
-    searchPlaceholder: 'Contoh: Amoxicillin, TLG-...',
-    activePill: cn(theme.navActivePill, 'shadow-sm'),
-    activeText: 'text-[#0F172A]',
-    activeIcon: 'text-[#0F172A]',
-    mobileSubtitleClass: 'text-slate-600',
+    searchPlaceholder: 'Amoxicillin, TLG-2409',
+    activePill: cn(theme.navActivePill, 'shadow-xs'),
+    activeText: 'text-white',
+    inactiveText: 'text-[#504B66] hover:text-[#06076A]',
+    activeIcon: 'text-white',
+    inactiveIcon: 'text-[#64748B]',
+    mobileSubtitleClass: theme.mobileSubtitleClass,
     focusRing: theme.focusRing,
-    iconHover: theme.outlineHover,
+    iconHover: cn('border-[#DCE6FA] text-[#06076A]', theme.outlineHover),
     switcherBtn: cn(theme.pillBorder, theme.pillBg, theme.pillText),
     switcherItemActive: cn(theme.pillBorder, theme.pillBg, theme.pillText),
-    switcherCheck: 'text-[#0F172A]',
+    switcherCheck: theme.pillText,
     primaryBtn: theme.solidBtn,
     inputFocus: theme.inputFocus,
   }
@@ -341,7 +349,7 @@ export function DashboardShell() {
   const shell = buildShellTheme(user, facility)
   const pillTransition = shouldReduceMotion
     ? { duration: 0 }
-    : { type: 'spring', stiffness: 460, damping: 34, mass: 0.7 }
+    : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
 
   function handleResetSim() {
     resetSimulationDb()
@@ -391,8 +399,8 @@ export function DashboardShell() {
         Lewati ke konten utama
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-2.5 lg:gap-1.5 lg:px-3 xl:gap-4 xl:px-6">
+      <header className={cn('sticky top-0 z-30 border-b', shell.headerBg)}>
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-2 lg:gap-1.5 lg:px-3 xl:gap-4 xl:px-6">
           {/* Left: Light Identity BrandMark */}
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:shrink-0 lg:shrink-0">
             <Link
@@ -407,12 +415,12 @@ export function DashboardShell() {
               <BrandMark compact size="sm" className="sm:hidden" />
             </Link>
             <div className="min-w-0 sm:hidden">
-              <div className="truncate font-heading text-sm font-bold text-ink">
+              <div className="truncate font-heading text-sm font-semibold text-[#06076A]">
                 {shell.mobileTitle}
               </div>
               <div
                 className={cn(
-                  'truncate font-mono text-[10px] font-medium',
+                  'truncate font-mono text-[11px] font-medium',
                   shell.mobileSubtitleClass,
                 )}
               >
@@ -424,7 +432,7 @@ export function DashboardShell() {
           {/* Center: Horizontal Light Pill Switcher (lg+) */}
           <nav
             aria-label={shell.navAriaLabel}
-            className="hidden shrink-0 items-center gap-0.5 rounded-full border border-slate-200/80 bg-[#F1F5F9] p-1 lg:flex"
+            className={cn('hidden shrink-0 items-center gap-0.5 rounded-full border p-1 lg:flex xl:gap-1', shell.navBg)}
           >
             {navItems.map((item) => {
               const Icon = item.icon
@@ -437,7 +445,7 @@ export function DashboardShell() {
                     cn(
                       'relative inline-flex min-h-[44px] items-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 xl:gap-2 xl:px-4 xl:text-sm',
                       shell.focusRing,
-                      isActive ? cn('font-semibold', shell.activeText) : 'text-slate-600 hover:text-ink',
+                      isActive ? cn('font-semibold', shell.activeText) : shell.inactiveText,
                     )
                   }
                 >
@@ -455,15 +463,16 @@ export function DashboardShell() {
                         <Icon
                           className={cn(
                             'size-4 shrink-0',
-                            isActive ? shell.activeIcon : 'text-slate-500',
+                            isActive ? shell.activeIcon : shell.inactiveIcon,
                           )}
+                          strokeWidth={1.5}
                           aria-hidden="true"
                         />
                         <span className="whitespace-nowrap">{item.label}</span>
                         {badgeCount > 0 && (
                           <span
                             className={cn(
-                              'rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums',
+                              'rounded-full px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums leading-none',
                               isActive
                                 ? 'border border-red-200 bg-white text-red-700'
                                 : 'border border-red-200 bg-red-50 text-red-700',

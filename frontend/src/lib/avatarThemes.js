@@ -1,27 +1,27 @@
 export const AVATAR_THEMES = [
   {
-    id: 'ink_lime',
-    label: 'Charcoal & Lime',
-    bgClass: 'bg-ink text-lime',
-    swatchClass: 'bg-ink border-ink',
+    id: 'civic_blue',
+    label: 'Civic Blue',
+    bgClass: 'bg-[#002CF3] text-white',
+    swatchClass: 'bg-[#002CF3] border-[#002CF3]',
+  },
+  {
+    id: 'deep_indigo',
+    label: 'Deep Indigo',
+    bgClass: 'bg-[#06076A] text-white',
+    swatchClass: 'bg-[#06076A] border-[#06076A]',
   },
   {
     id: 'teal',
     label: 'Deep Teal',
-    bgClass: 'bg-brand-700 text-white',
-    swatchClass: 'bg-brand-700 border-brand-800',
+    bgClass: 'bg-[#0F766E] text-white',
+    swatchClass: 'bg-[#0F766E] border-[#0F766E]',
   },
   {
-    id: 'lime_ink',
-    label: 'Lime Mint',
-    bgClass: 'bg-lime text-ink border border-lime-border',
-    swatchClass: 'bg-lime border-lime-border',
-  },
-  {
-    id: 'indigo',
-    label: 'Indigo Analitik',
-    bgClass: 'bg-indigo-700 text-white',
-    swatchClass: 'bg-indigo-700 border-indigo-800',
+    id: 'civic_sky',
+    label: 'Civic Sky',
+    bgClass: 'bg-[#0284C7] text-white',
+    swatchClass: 'bg-[#0284C7] border-[#0284C7]',
   },
   {
     id: 'emerald',
@@ -36,6 +36,10 @@ export const AVATAR_THEMES = [
     swatchClass: 'bg-amber-700 border-amber-800',
   },
 ]
+
+export function resolveAvatarThemeId(themeId) {
+  return AVATAR_THEMES.some((t) => t.id === themeId) ? themeId : 'civic_blue'
+}
 
 export function getInitials(name = '') {
   const cleaned = name
@@ -52,7 +56,7 @@ export function getInitials(name = '') {
 
 export function getAvatarThemeClasses(themeId) {
   return (
-    AVATAR_THEMES.find((t) => t.id === themeId)?.bgClass ||
+    AVATAR_THEMES.find((t) => t.id === resolveAvatarThemeId(themeId))?.bgClass ||
     AVATAR_THEMES[0].bgClass
   )
 }
