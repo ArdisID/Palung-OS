@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Camera,
   Check,
+  Info,
   Loader2,
   RefreshCw,
   RotateCw,
@@ -13,7 +14,7 @@ import {
   ZoomIn,
 } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -96,8 +97,14 @@ const MONTH_NAMES_PATTERN = Object.keys(MONTH_MAP)
 
 const MEDICINE_ALIASES = {
   amoksisilin: 'amoxicillin',
+  amoxicilin: 'amoxicillin',
   parasetamol: 'paracetamol',
+  sanmol: 'paracetamol',
+  panadol: 'paracetamol',
+  biogesic: 'paracetamol',
   kodein: 'codeine',
+  glucophage: 'metformin',
+  lantus: 'insulin',
 }
 
 function pad2(val) {
@@ -111,7 +118,7 @@ function toFullYear(yearStr) {
 function formatValidDate(yearStr, monthStr, dayStr = null) {
   const year = Number(toFullYear(yearStr))
   const month = Number(monthStr)
-  if (year < 2020 || year > 2045 || month < 1 || month > 12) return ''
+  if (year < 2015 || year > 2045 || month < 1 || month > 12) return ''
   const maxDay = new Date(year, month, 0).getDate()
   const day = dayStr ? Number(dayStr) : maxDay
   if (day < 1 || day > maxDay) return ''
@@ -120,78 +127,122 @@ function formatValidDate(yearStr, monthStr, dayStr = null) {
 
 function extractExpiryDate(normalizedText) {
   const expPrefix =
-    '(?:EXP\\.?\\s*DATE|EXPIRY\\s*DATE|EXPIRY|EXP|E\\.?D\\.?|KEDALUWARSA|KADALUARSA|BAIK\\s*DIGUNAKAN\\s*SEBELUM|USE\\s*BEFORE)'
-
-  // 1. Tanggal berlabel EXP/ED
-  const ymdLabeled = normalizedText.match(
-    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(20\\d{2})\\s*[-/.]\\s*(\\d{1,2})\\s*[-/.]\\s*(\\d{1,2})`),
+    '(?:EXP\\.?\\s*DATE|EXPIRY\\s*DATE|EXPIRY|EXP|E\\.?D\\.?|TGL\\.?\\s*(?:K[AE]DALU[WV]ARS[A-Z]*|DALU[WV]ARS[A-Z]*)|K[AE]DALU[WV]ARS[A-Z]*|DALU[WV]ARS[A-Z]*|BAIK\\s*DIGUNAKAN\\s*SEBELUM|BAIK\\s*SEBELUM|USE\\s*BEFORE)'
+  const sep = '\\s*[:;#=.*|\\-]*\\s*'
+  // Perbaiki huruf O yang sering terbaca menggantikan angka 0 pada token tanggal (mis. O1 JUN 21 -> 01 JUN 21)
+  const dateCleanText = normalizedText.replace(
+    new RegExp(`\\b([O0-3]?[O0-9])(\\s*[-/.\\s]+(?:${MONTH_NAMES_PATTERN}))`, 'g'),
+    (_, d, rest) => `${d.replaceAll('O', '0')}${rest}`,
   )
-  if (ymdLabeled) {
-    const d = formatValidDate(ymdLabeled[1], ymdLabeled[2], ymdLabeled[3])
-    if (d) return d
-  }
 
-  const dmyLabeled = normalizedText.match(
-    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(\\d{1,2})\\s*[-/.]\\s*(\\d{1,2})\\s*[-/.]\\s*(20\\d{2}|\\d{2})\\b`),
+  const hasMfgKeyword = /\b(?:MFG|MFD|PROD\.?\s*DATE|TGL\.?\s*PRODUK[A-Z]*|TGL\.?\s*PROD|PRODUK[A-Z]*)\b/.test(
+    dateCleanText,
   )
-  if (dmyLabeled) {
-    const d = formatValidDate(dmyLabeled[3], dmyLabeled[2], dmyLabeled[1])
-    if (d) return d
-  }
 
-  const dWordLabeled = normalizedText.match(
-    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(\\d{1,2})?\\s*[-/.\\s]*(${MONTH_NAMES_PATTERN})\\s*[-/.\\s]*(20\\d{2}|\\d{2})\\b`),
-  )
-  if (dWordLabeled) {
-    const mm = MONTH_MAP[dWordLabeled[2]]
-    const d = formatValidDate(dWordLabeled[3], mm, dWordLabeled[1] || null)
-    if (d) return d
-  }
-
-  const ymLabeled = normalizedText.match(
-    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(20\\d{2})\\s*[-/.\\s]+(\\d{1,2})\\b`),
-  )
-  if (ymLabeled) {
-    const d = formatValidDate(ymLabeled[1], ymLabeled[2])
-    if (d) return d
-  }
-
-  const myLabeled = normalizedText.match(
-    new RegExp(`${expPrefix}\\s*[:.\\-]?\\s*(\\d{1,2})\\s*[-/.\\s]+(20\\d{2}|\\d{2})\\b`),
-  )
-  if (myLabeled) {
-    const d = formatValidDate(myLabeled[2], myLabeled[1])
-    if (d) return d
-  }
-
-  // 2. Fallback tanpa label EXP/ED: hindari baris tanggal produksi (MFG/MFD/PROD)
-  const nonMfgLines = normalizedText
+  // Kumpulkan seluruh kandidat tanggal valid dari teks (termasuk tahun 2 digit seperti 01 JUN 21)
+  const allDates = []
+  const nonMfgLines = dateCleanText
     .split(/\r?\n/)
-    .filter((line) => !/\b(?:MFG|MFD|PROD\.?\s*DATE|TGL\.?\s*PROD|DOM)\b/.test(line))
+    .filter((line) => !/\b(?:MFG|MFD|PROD\.?\s*DATE|TGL\.?\s*PRODUK[A-Z]*|TGL\.?\s*PROD|PRODUK[A-Z]*|DOM)\b/.test(line))
     .join('\n')
 
-  const dmyUnlabeled = nonMfgLines.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/)
-  if (dmyUnlabeled) {
-    const d = formatValidDate(dmyUnlabeled[3], dmyUnlabeled[2], dmyUnlabeled[1])
-    if (d) return d
+  for (const m of nonMfgLines.matchAll(/\b(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(20\d{2}|[1-4]\d)\b/g)) {
+    const d = formatValidDate(m[3], m[2], m[1])
+    if (d) allDates.push(d)
   }
 
-  const wordUnlabeled = nonMfgLines.match(
-    new RegExp(`\\b(?:(\\d{1,2})\\s*[-/.\\s]+)?(${MONTH_NAMES_PATTERN})\\s*[-/.\\s]+(20\\d{2})\\b`),
+  const wordRegex = new RegExp(
+    `\\b(?:(\\d{1,2})[-/.\\s]*)?(${MONTH_NAMES_PATTERN})[-/.\\s]+(20\\d{2}|[1-4]\\d)\\b`,
+    'g',
   )
-  if (wordUnlabeled) {
-    const mm = MONTH_MAP[wordUnlabeled[2]]
-    const d = formatValidDate(wordUnlabeled[3], mm, wordUnlabeled[1] || null)
-    if (d) return d
+  for (const m of nonMfgLines.matchAll(wordRegex)) {
+    const mm = MONTH_MAP[m[2]]
+    const d = formatValidDate(m[3], mm, m[1] || null)
+    if (d) allDates.push(d)
   }
 
-  const myUnlabeled = nonMfgLines.match(/\b(\d{2})[-/.](20\d{2})\b/)
-  if (myUnlabeled) {
-    const d = formatValidDate(myUnlabeled[2], myUnlabeled[1])
-    if (d) return d
+  for (const m of nonMfgLines.matchAll(/\b(0[1-9]|1[0-2])\s*[-/]\s*(20\d{2}|[1-4]\d)\b/g)) {
+    const d = formatValidDate(m[2], m[1])
+    if (d) allDates.push(d)
   }
 
-  return ''
+  const latestAllDate = allDates.length ? [...allDates].sort()[allDates.length - 1] : ''
+
+  // 1. Tanggal berlabel EXP/ED/Daluwarsa
+  let labeledDate = ''
+  const ymdLabeled = dateCleanText.match(
+    new RegExp(`${expPrefix}${sep}(20\\d{2})\\s*[-/.]\\s*(\\d{1,2})\\s*[-/.]\\s*(\\d{1,2})`),
+  )
+  if (ymdLabeled) {
+    labeledDate = formatValidDate(ymdLabeled[1], ymdLabeled[2], ymdLabeled[3])
+  }
+
+  if (!labeledDate) {
+    const dmyLabeled = dateCleanText.match(
+      new RegExp(`${expPrefix}${sep}(\\d{1,2})\\s*[-/.]\\s*(\\d{1,2})\\s*[-/.]\\s*(20\\d{2}|\\d{2})\\b`),
+    )
+    if (dmyLabeled) {
+      labeledDate = formatValidDate(dmyLabeled[3], dmyLabeled[2], dmyLabeled[1])
+    }
+  }
+
+  if (!labeledDate) {
+    const dWordLabeled = dateCleanText.match(
+      new RegExp(`${expPrefix}${sep}(\\d{1,2})?[-/.\\s]*(${MONTH_NAMES_PATTERN})[-/.\\s]+(20\\d{2}|\\d{2})\\b`),
+    )
+    if (dWordLabeled) {
+      const mm = MONTH_MAP[dWordLabeled[2]]
+      labeledDate = formatValidDate(dWordLabeled[3], mm, dWordLabeled[1] || null)
+    }
+  }
+
+  if (!labeledDate) {
+    const ymLabeled = dateCleanText.match(
+      new RegExp(`${expPrefix}${sep}(20\\d{2})\\s*[-/.\\s]+(\\d{1,2})\\b`),
+    )
+    if (ymLabeled) {
+      labeledDate = formatValidDate(ymLabeled[1], ymLabeled[2])
+    }
+  }
+
+  if (!labeledDate) {
+    const myLabeled = dateCleanText.match(
+      new RegExp(`${expPrefix}${sep}(\\d{1,2})\\s*[-/.\\s]+(20\\d{2}|\\d{2})\\b`),
+    )
+    if (myLabeled) {
+      labeledDate = formatValidDate(myLabeled[2], myLabeled[1])
+    }
+  }
+
+  // Jika cetakan pabrik bergeser vertikal (Tgl. Produksi sejajar label Daluwarsa), pilih tanggal paling akhir
+  if (labeledDate) {
+    if (latestAllDate && latestAllDate > labeledDate && hasMfgKeyword) {
+      return { date: latestAllDate, isLabeled: true }
+    }
+    return { date: labeledDate, isLabeled: true }
+  }
+
+  // 2. Fallback tanpa label EXP/ED: gunakan tanggal paling akhir
+  if (latestAllDate) {
+    return { date: latestAllDate, isLabeled: false }
+  }
+
+  return { date: '', isLabeled: false }
+}
+
+function editDistance(a, b) {
+  const m = a.length
+  const n = b.length
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0))
+  for (let i = 0; i <= m; i++) dp[i][0] = i
+  for (let j = 0; j <= n; j++) dp[0][j] = j
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost)
+    }
+  }
+  return dp[m][n]
 }
 
 function matchMedicineFromText(rawText, medicines = []) {
@@ -201,31 +252,79 @@ function matchMedicineFromText(rawText, medicines = []) {
     searchable = searchable.replaceAll(alias, canonical)
   }
 
+  const normalizedOcr = searchable
+    .replaceAll('0', 'o')
+    .replaceAll('1', 'l')
+    .replaceAll('5', 's')
+  const words = normalizedOcr.match(/[a-z]{4,}/g) || []
+
   for (const med of medicines) {
     const generic = (med.generic_name || '').toLowerCase()
     const firstWord = generic.split(/\s+/)[0]
-    if (generic && searchable.includes(generic)) return med
-    if (firstWord && firstWord.length >= 5 && searchable.includes(firstWord)) return med
+    if (generic && (searchable.includes(generic) || normalizedOcr.includes(generic))) return med
+    if (firstWord && firstWord.length >= 5 && (searchable.includes(firstWord) || normalizedOcr.includes(firstWord))) {
+      return med
+    }
+    if (firstWord && firstWord.length >= 6) {
+      const maxDist = firstWord.length >= 8 ? 2 : 1
+      for (const word of words) {
+        if (Math.abs(word.length - firstWord.length) <= maxDist && editDistance(word, firstWord) <= maxDist) {
+          return med
+        }
+      }
+    }
   }
   return null
 }
 
-function parseOcrText(rawText, medicines = []) {
+function parseOcrText(rawText, medicines = [], { allowFallbackBatch = true } = {}) {
   const normalized = rawText.toUpperCase()
 
   // 1. Cari nomor batch berlabel (NO. BATCH, BATCH NO, B.NO, BN, NO. LOT, LOT, BETS, KODE PROD)
-  const labeledBatchMatch = normalized.match(
-    /(?:NO\.?\s*(?:BATCH|BETS|LOT)|(?:BATCH|BETS|LOT)\s*(?:NO\.?|NUM\.?)?|B\.?\s*N\.?|B\.?\s*NO\.?|KODE\s*PROD(?:UKSI)?)\s*[:#.-]?\s*([A-Z0-9][A-Z0-9-]{3,19})/,
-  )
+  const labeledBatchRegex =
+    /(?:NO\.?\s*(?:BATCH|BATH|BATOH|BETS|LOT)|(?:BATCH|BATH|BATOH|BETS|LOT)\s*(?:NO\.?|NUM\.?)?|B\.?\s*N\.?|B\.?\s*NO\.?|KODE\s*PROD(?:UKSI)?)\s*[:;#=.*|-]*\s*([A-Z0-9][A-Z0-9./-]*(?:[ \t]+[0-9]{2,5})?)/g
+  let validLabeledBatch = ''
+  for (const match of normalized.matchAll(labeledBatchRegex)) {
+    const candidate = (match[1] || '').replace(/\s+/g, '').replace(/[.,-]+$/, '')
+    if (
+      candidate.length >= 4 &&
+      !/^(?:EXP|EXPIRY|DATE|MFG|MFD|HET|LIHAT|FIHAT|EHAT|STRIP|BLISTER|SEE|TGL|PRODUKSI|DALUWARSA)$/.test(
+        candidate,
+      ) &&
+      !/^(?:[DG][BTKPN][LI]\d|TR\d|TI\d|TL\d|HT\d|FF\d|SD\d|SI\d|SL\d|QD\d|QI\d|QL\d)/.test(
+        candidate,
+      ) &&
+      /\d/.test(candidate)
+    ) {
+      validLabeledBatch = candidate
+      break
+    }
+  }
 
-  // Fallback jika kemasan tidak mencetak label batch yang terbaca jelas
+  const hasEmptyBatchLabel =
+    /(?:NO\.?\s*(?:BATCH|BETS|LOT)|(?:BATCH|BETS|LOT)\s*NO\.?)\s*[:;#=.*|-]*\s*(?:\r?\n|$|(?:TGL|EXP|DALU[WV]ARSA|K[AE]DALU[WV]ARSA|HET|MFG)\b)/.test(
+      normalized,
+    )
+
+  const seeStripHint =
+    /\b(?:[A-Z]{0,2}IHAT|LIHAT|SEE)\s+(?:STRIP|BLISTER|KEMASAN|BOTOL|TUBE|ETIKET)\b/.test(
+      normalized,
+    ) || /\b[A-Z]?HAT\s+STRIP\b/.test(normalized)
+
+  // Fallback jika label batch tidak terbaca, tetapi jangan menebak bila label tercetak kosong atau "lihat strip"
   let fallbackBatch = ''
-  if (!labeledBatchMatch) {
+  if (!validLabeledBatch && allowFallbackBatch && !seeStripHint && !hasEmptyBatchLabel) {
+    const nonRegLines = normalized
+      .split(/\r?\n/)
+      .filter((line) => !/\b(?:NO\.?\s*REG|REG\.?\s*NO|REGISTRASI|BPOM|NIE|DOSIS|INDIKASI|BEBAS)\b/.test(line))
+      .join('\n')
     const candidates =
-      normalized.match(/\b(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*\d)[A-Z0-9-]{6,16}\b/g) || []
+      nonRegLines.match(/\b(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*\d)[A-Z0-9-]{6,16}\b/g) || []
     const filtered = candidates.filter(
       (c) =>
-        !/^(?:GTL|DKL|DBL|GKL|GSL|GNL|DKI|DTI|TR\d|SD\d|SI\d|20\d{2}|NIE)/.test(c) &&
+        !/^(?:[DG][BTKPN][LI]\d|TR\d|TI\d|TL\d|HT\d|FF\d|SD\d|SI\d|SL\d|QD\d|QI\d|QL\d|MD\d|ML\d|NA\d|CA\d|20\d{2}|NIE)/.test(
+          c,
+        ) &&
         !/^\d+(?:MG|ML|MCG|IU|GR|G)$/.test(c) &&
         !/^\d{4}-\d{2}-\d{2}$/.test(c),
     )
@@ -233,13 +332,26 @@ function parseOcrText(rawText, medicines = []) {
   }
 
   // 2. Cari tanggal kedaluwarsa dengan berbagai format kemasan obat asli
-  const expiryDate = extractExpiryDate(normalized)
-  const batchNumber = labeledBatchMatch ? labeledBatchMatch[1] : fallbackBatch
+  const expiryResult = extractExpiryDate(normalized)
+  const batchNumber = validLabeledBatch || fallbackBatch
   const matchedMedicine = matchMedicineFromText(rawText, medicines)
   const confidence =
-    batchNumber && expiryDate ? 'Tinggi' : batchNumber || expiryDate ? 'Sedang (Cek Ulang)' : 'Perlu Cek Ulang'
+    batchNumber && expiryResult.date
+      ? 'Tinggi'
+      : batchNumber || expiryResult.date
+        ? 'Sedang (Cek Ulang)'
+        : 'Perlu Cek Ulang'
 
-  return { batchNumber, expiryDate, matchedMedicine, confidence }
+  return {
+    batchNumber,
+    isBatchLabeled: Boolean(validLabeledBatch),
+    expiryDate: expiryResult.date,
+    isExpiryLabeled: expiryResult.isLabeled,
+    matchedMedicine,
+    seeStripHint,
+    hasEmptyBatchLabel,
+    confidence,
+  }
 }
 
 function loadImageElement(source) {
@@ -275,56 +387,100 @@ async function fileToCompressedDataUrl(file, maxDim = 1000) {
   return canvas.toDataURL('image/jpeg', 0.82)
 }
 
-function applyOtsuThreshold(ctx, width, height) {
+function applyAdaptiveThreshold(ctx, width, height, radius = 18, offset = 5) {
   const imgData = ctx.getImageData(0, 0, width, height)
   const data = imgData.data
-  const hist = new Int32Array(256)
-  const total = width * height
+  const gray = new Uint8Array(width * height)
+  const integral = new Float64Array((width + 1) * (height + 1))
+  const stride = width + 1
 
-  for (let i = 0; i < data.length; i += 4) {
-    const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2])
-    hist[lum] += 1
-  }
-
-  let sum = 0
-  for (let t = 0; t < 256; t++) sum += t * hist[t]
-
-  let sumB = 0
-  let wB = 0
-  let maxVar = 0
-  let threshold = 128
-
-  for (let t = 0; t < 256; t++) {
-    wB += hist[t]
-    if (wB === 0) continue
-    const wF = total - wB
-    if (wF === 0) break
-    sumB += t * hist[t]
-    const mB = sumB / wB
-    const mF = (sum - sumB) / wF
-    const betweenVar = wB * wF * (mB - mF) * (mB - mF)
-    if (betweenVar > maxVar) {
-      maxVar = betweenVar
-      threshold = t
+  for (let y = 0; y < height; y++) {
+    let rowSum = 0
+    for (let x = 0; x < width; x++) {
+      const idx = (y * width + x) * 4
+      const lum = Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2])
+      gray[y * width + x] = lum
+      rowSum += lum
+      integral[(y + 1) * stride + (x + 1)] = integral[y * stride + (x + 1)] + rowSum
     }
   }
 
-  for (let i = 0; i < data.length; i += 4) {
-    const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]
-    const val = lum >= threshold ? 255 : 0
-    data[i] = val
-    data[i + 1] = val
-    data[i + 2] = val
+  for (let y = 0; y < height; y++) {
+    const y1 = Math.max(0, y - radius)
+    const y2 = Math.min(height - 1, y + radius)
+    for (let x = 0; x < width; x++) {
+      const x1 = Math.max(0, x - radius)
+      const x2 = Math.min(width - 1, x + radius)
+      const area = (x2 - x1 + 1) * (y2 - y1 + 1)
+      const sum =
+        integral[(y2 + 1) * stride + (x2 + 1)] -
+        integral[y1 * stride + (x2 + 1)] -
+        integral[(y2 + 1) * stride + x1] +
+        integral[y1 * stride + x1]
+      const localMean = sum / area
+      const val = gray[y * width + x] < localMean - offset ? 0 : 255
+      const outIdx = (y * width + x) * 4
+      data[outIdx] = val
+      data[outIdx + 1] = val
+      data[outIdx + 2] = val
+    }
   }
 
   ctx.putImageData(imgData, 0, 0)
 }
 
-async function preprocessImageForOcr(source, rotationDeg = 0, mode = 'contrast') {
+function dilateDarkPixels(ctx, width, height) {
+  const imgData = ctx.getImageData(0, 0, width, height)
+  const src = new Uint8ClampedArray(imgData.data)
+  const dst = imgData.data
+
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      let minR = 255
+      let minG = 255
+      let minB = 255
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const i = ((y + dy) * width + (x + dx)) * 4
+          if (src[i] < minR) minR = src[i]
+          if (src[i + 1] < minG) minG = src[i + 1]
+          if (src[i + 2] < minB) minB = src[i + 2]
+        }
+      }
+      const out = (y * width + x) * 4
+      dst[out] = minR
+      dst[out + 1] = minG
+      dst[out + 2] = minB
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0)
+}
+
+function filterReadableOcrLines(rawText) {
+  return rawText
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (line.length < 3) return false
+      const alnumCount = (line.match(/[A-Za-z0-9]/g) || []).length
+      if (alnumCount < 3) return false
+      return alnumCount / line.length >= 0.45
+    })
+    .join('\n')
+}
+
+async function preprocessImageForOcr(source, rotationDeg = 0, mode = 'contrast', cropNorm = null) {
   const img = await loadImageElement(source)
-  const scale = Math.min(2.4, Math.max(1, 1800 / Math.max(img.width, img.height)))
-  const w = Math.round(img.width * scale)
-  const h = Math.round(img.height * scale)
+
+  const sx = cropNorm ? Math.max(0, Math.round(cropNorm.x * img.width)) : 0
+  const sy = cropNorm ? Math.max(0, Math.round(cropNorm.y * img.height)) : 0
+  const sw = cropNorm ? Math.max(20, Math.round(cropNorm.w * img.width)) : img.width
+  const sh = cropNorm ? Math.max(20, Math.round(cropNorm.h * img.height)) : img.height
+
+  const scale = Math.min(2.6, Math.max(1, 2200 / Math.max(sw, sh)))
+  const w = Math.round(sw * scale)
+  const h = Math.round(sh * scale)
 
   const swapDims = rotationDeg === 90 || rotationDeg === 270
   const canvas = document.createElement('canvas')
@@ -339,14 +495,17 @@ async function preprocessImageForOcr(source, rotationDeg = 0, mode = 'contrast')
   ctx.translate(canvas.width / 2, canvas.height / 2)
   ctx.rotate((rotationDeg * Math.PI) / 180)
   ctx.filter =
-    mode === 'threshold'
-      ? 'grayscale(100%) contrast(135%) brightness(105%)'
-      : 'grayscale(100%) contrast(160%) brightness(106%)'
-  ctx.drawImage(img, -w / 2, -h / 2, w, h)
+    mode === 'threshold' || mode === 'dotmatrix'
+      ? 'grayscale(100%) contrast(125%) brightness(104%)'
+      : 'grayscale(100%) contrast(135%) brightness(104%)'
+  ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -h / 2, w, h)
   ctx.restore()
 
-  if (mode === 'threshold') {
-    applyOtsuThreshold(ctx, canvas.width, canvas.height)
+  if (mode === 'dotmatrix') {
+    dilateDarkPixels(ctx, canvas.width, canvas.height)
+    applyAdaptiveThreshold(ctx, canvas.width, canvas.height, 16, 6)
+  } else if (mode === 'threshold') {
+    applyAdaptiveThreshold(ctx, canvas.width, canvas.height)
   }
 
   return canvas.toDataURL('image/png')
@@ -360,10 +519,13 @@ export function OcrScanPage() {
   const navigate = useNavigate()
 
   const [previewUrl, setPreviewUrl] = useState(null)
+  const [ocrSource, setOcrSource] = useState(null)
   const [zoomLevel, setZoomLevel] = useState(1)
   const [rotation, setRotation] = useState(0)
   const [highContrast, setHighContrast] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
+  const previewBoxRef = useRef(null)
+  const previewImgRef = useRef(null)
   const [ocrStatus, setOcrStatus] = useState({
     running: false,
     progress: 0,
@@ -417,11 +579,33 @@ export function OcrScanPage() {
     },
   })
 
+  function computeVisibleCropNorm() {
+    if (zoomLevel <= 1 || !previewBoxRef.current || !previewImgRef.current) return null
+    const boxRect = previewBoxRef.current.getBoundingClientRect()
+    const imgRect = previewImgRef.current.getBoundingClientRect()
+    if (!imgRect.width || !imgRect.height) return null
+
+    const left = Math.max(0, boxRect.left - imgRect.left)
+    const top = Math.max(0, boxRect.top - imgRect.top)
+    const right = Math.min(imgRect.width, boxRect.right - imgRect.left)
+    const bottom = Math.min(imgRect.height, boxRect.bottom - imgRect.top)
+    if (right <= left || bottom <= top) return null
+
+    return {
+      x: left / imgRect.width,
+      y: top / imgRect.height,
+      w: (right - left) / imgRect.width,
+      h: (bottom - top) / imgRect.height,
+    }
+  }
+
   async function runOcrOnImageSource(
     imageSource,
-    { preferredAngle = 0, forceThreshold = false } = {},
+    { preferredAngle = 0, forceThreshold = false, cropNorm = null } = {},
   ) {
     setVerifiedChecked(false)
+    setValue('batch_number', '', { shouldValidate: false })
+    setValue('expiry_date', '', { shouldValidate: false })
     setOcrStatus({
       running: true,
       progress: 8,
@@ -449,58 +633,127 @@ export function OcrScanPage() {
         ...baseAngles.filter((a) => a !== preferredAngle),
       ]
       let bestBatch = ''
+      let bestBatchLabeled = false
       let bestExpiry = ''
+      let bestExpiryLabeled = false
       let bestMedicine = null
+      let seeStripDetected = false
+      let emptyBatchDetected = false
       let strongestAngle = preferredAngle
-      let longestTextLen = -1
-      const collectedTexts = []
+      let bestDisplayText = ''
+      let bestTextScore = -1
       const primaryMode = forceThreshold ? 'threshold' : 'contrast'
 
+      const scoreReadableText = (text) => {
+        if (!text) return 0
+        const words = text.match(/[A-Za-z]{3,}/g) || []
+        return words.length * 10 + text.length
+      }
+
+      const mergeParsedResult = (parsed) => {
+        if (parsed.batchNumber) {
+          if (
+            !bestBatch ||
+            (parsed.isBatchLabeled && !bestBatchLabeled) ||
+            (parsed.isBatchLabeled && bestBatchLabeled && parsed.batchNumber.length > bestBatch.length)
+          ) {
+            bestBatch = parsed.batchNumber
+            bestBatchLabeled = parsed.isBatchLabeled
+          }
+        }
+        if (parsed.expiryDate) {
+          if (
+            !bestExpiry ||
+            (parsed.isExpiryLabeled && !bestExpiryLabeled) ||
+            (!bestExpiryLabeled && !parsed.isExpiryLabeled && parsed.expiryDate > bestExpiry)
+          ) {
+            bestExpiry = parsed.expiryDate
+            bestExpiryLabeled = parsed.isExpiryLabeled
+          }
+        }
+        if (!bestMedicine && parsed.matchedMedicine) bestMedicine = parsed.matchedMedicine
+        if (parsed.seeStripHint) seeStripDetected = true
+        if (parsed.hasEmptyBatchLabel) emptyBatchDetected = true
+      }
+
       for (const angle of angles) {
-        const processedDataUrl = await preprocessImageForOcr(imageSource, angle, primaryMode)
+        if (angle === (preferredAngle + 180) % 360 && bestTextScore >= 80) {
+          continue
+        }
+        const processedDataUrl = await preprocessImageForOcr(
+          imageSource,
+          angle,
+          primaryMode,
+          cropNorm,
+        )
         const {
           data: { text },
         } = await worker.recognize(processedDataUrl)
 
-        const cleaned = text.trim()
-        if (cleaned) {
-          collectedTexts.push(angle === 0 ? cleaned : `[Rotasi ${angle}°]\n${cleaned}`)
-          if (cleaned.length > longestTextLen) {
-            longestTextLen = cleaned.length
-            strongestAngle = angle
-          }
+        const cleaned = filterReadableOcrLines(text)
+        const textScore = scoreReadableText(cleaned)
+        if (cleaned && textScore > bestTextScore) {
+          bestTextScore = textScore
+          bestDisplayText = cleaned
+          strongestAngle = angle
         }
 
-        const parsed = parseOcrText(text, medicines)
-        if (!bestBatch && parsed.batchNumber) bestBatch = parsed.batchNumber
-        if (!bestExpiry && parsed.expiryDate) bestExpiry = parsed.expiryDate
-        if (!bestMedicine && parsed.matchedMedicine) bestMedicine = parsed.matchedMedicine
+        const parsed = parseOcrText(text, medicines, {
+          allowFallbackBatch: angle === preferredAngle || bestTextScore < 80,
+        })
+        mergeParsedResult(parsed)
 
-        if (bestBatch && bestExpiry) break
+        if (bestBatchLabeled && bestExpiryLabeled) break
       }
 
-      // Pass ke-2 (binarisasi Otsu) untuk cetakan dot-matrix/emboss pada blister atau kardus
-      if ((!bestBatch || !bestExpiry) && primaryMode !== 'threshold') {
+      // Pass ke-2: adaptive threshold lokal
+      if ((!bestBatchLabeled || !bestExpiryLabeled) && primaryMode !== 'threshold') {
         const thresholdDataUrl = await preprocessImageForOcr(
           imageSource,
           strongestAngle,
           'threshold',
+          cropNorm,
         )
         const {
           data: { text: thresholdText },
         } = await worker.recognize(thresholdDataUrl)
 
-        const cleanedThreshold = thresholdText.trim()
-        if (cleanedThreshold) {
-          collectedTexts.push(`[Kontras Adaptif ${strongestAngle}°]\n${cleanedThreshold}`)
+        const cleanedThreshold = filterReadableOcrLines(thresholdText)
+        const thresholdScore = scoreReadableText(cleanedThreshold)
+        if (cleanedThreshold && thresholdScore > bestTextScore) {
+          bestTextScore = thresholdScore
+          bestDisplayText = cleanedThreshold
         }
 
-        const parsedThreshold = parseOcrText(thresholdText, medicines)
-        if (!bestBatch && parsedThreshold.batchNumber) bestBatch = parsedThreshold.batchNumber
-        if (!bestExpiry && parsedThreshold.expiryDate) bestExpiry = parsedThreshold.expiryDate
-        if (!bestMedicine && parsedThreshold.matchedMedicine) {
-          bestMedicine = parsedThreshold.matchedMedicine
+        const parsedThreshold = parseOcrText(thresholdText, medicines, {
+          allowFallbackBatch: strongestAngle === preferredAngle || bestTextScore < 80,
+        })
+        mergeParsedResult(parsedThreshold)
+      }
+
+      // Pass ke-3: sambungkan titik tinta cetak dot-matrix jika Batch/EXP masih belum berlabel jelas
+      if (!bestBatchLabeled || !bestExpiryLabeled) {
+        const dotMatrixDataUrl = await preprocessImageForOcr(
+          imageSource,
+          strongestAngle,
+          'dotmatrix',
+          cropNorm,
+        )
+        const {
+          data: { text: dotMatrixText },
+        } = await worker.recognize(dotMatrixDataUrl)
+
+        const cleanedDot = filterReadableOcrLines(dotMatrixText)
+        const dotScore = scoreReadableText(cleanedDot)
+        if (cleanedDot && dotScore > bestTextScore) {
+          bestTextScore = dotScore
+          bestDisplayText = cleanedDot
         }
+
+        const parsedDot = parseOcrText(dotMatrixText, medicines, {
+          allowFallbackBatch: strongestAngle === preferredAngle || bestTextScore < 80,
+        })
+        mergeParsedResult(parsedDot)
       }
 
       await worker.terminate()
@@ -508,12 +761,8 @@ export function OcrScanPage() {
       if (bestMedicine) {
         setValue('medicine_id', String(bestMedicine.id), { shouldValidate: true })
       }
-      if (bestBatch) {
-        setValue('batch_number', bestBatch, { shouldValidate: true })
-      }
-      if (bestExpiry) {
-        setValue('expiry_date', bestExpiry, { shouldValidate: true })
-      }
+      setValue('batch_number', bestBatch || '', { shouldValidate: Boolean(bestBatch) })
+      setValue('expiry_date', bestExpiry || '', { shouldValidate: Boolean(bestExpiry) })
 
       const finalConfidence =
         bestBatch && bestExpiry
@@ -525,16 +774,30 @@ export function OcrScanPage() {
       setOcrStatus({
         running: false,
         progress: 100,
-        rawText: collectedTexts.join('\n\n---\n\n'),
+        rawText: bestDisplayText,
         confidence: finalConfidence,
         error: null,
       })
 
       if (bestBatch || bestExpiry) {
         toast.success('Ekstraksi teks kemasan selesai. Periksa ulang sebelum menyimpan.')
+      } else if (seeStripDetected) {
+        toast.warning(
+          'Kemasan ini bertuliskan "lihat strip". Silakan foto bagian strip/blister yang mencetak No. Batch & EXP.',
+        )
+      } else if (emptyBatchDetected) {
+        toast.warning(
+          bestMedicine
+            ? `Obat terdeteksi (${bestMedicine.generic_name}), tetapi kolom No. Batch & Daluwarsa pada foto ini kosong/belum tercetak.`
+            : 'Kolom No. Batch & Daluwarsa pada foto kemasan ini tampak kosong atau belum tercetak.',
+        )
+      } else if (bestMedicine) {
+        toast.info(
+          `Obat terdeteksi sebagai ${bestMedicine.generic_name}. Nomor Batch & EXP belum terbaca, silakan isi manual atau foto sisi yang mencetak Batch/EXP.`,
+        )
       } else {
         toast.warning(
-          'Teks terbaca tetapi pola Batch/EXP belum cocok. Putar foto atau isi manual di form kanan.',
+          'Nomor Batch & EXP belum terbaca jelas. Pastikan area Batch/EXP terlihat jelas di foto atau perbesar lalu Pindai Ulang.',
         )
       }
     } catch {
@@ -563,9 +826,10 @@ export function OcrScanPage() {
     setZoomLevel(1)
     setHighContrast(false)
     try {
+      setOcrSource(file)
       const dataUrl = await fileToCompressedDataUrl(file)
       setPreviewUrl(dataUrl)
-      await runOcrOnImageSource(dataUrl)
+      await runOcrOnImageSource(file)
     } catch {
       toast.error('Gagal membaca berkas gambar. Coba unggah foto lain.')
     }
@@ -644,9 +908,10 @@ export function OcrScanPage() {
                   size="sm"
                   disabled={ocrStatus.running}
                   onClick={() =>
-                    runOcrOnImageSource(previewUrl, {
+                    runOcrOnImageSource(ocrSource || previewUrl, {
                       preferredAngle: rotation,
                       forceThreshold: highContrast,
+                      cropNorm: rotation === 0 ? computeVisibleCropNorm() : null,
                     })
                   }
                   className="min-h-[44px] rounded-xl border-[#DCE6FA] px-3.5 text-xs font-semibold text-[#06076A] hover:bg-[#F6F8FC]"
@@ -734,7 +999,45 @@ export function OcrScanPage() {
               </label>
             </div>
 
+            <div className="rounded-xl border border-[#DCE6FA] bg-[#F6F8FC] px-4 py-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#06076A]">
+                <Info className={cn('size-4 shrink-0', theme.pillText)} strokeWidth={1.5} aria-hidden="true" />
+                <span>Ketentuan Pemotretan Kemasan Obat</span>
+              </div>
+              <ul className="mt-2 grid gap-1.5 text-xs leading-relaxed text-[#504B66] sm:grid-cols-2">
+                <li className="flex items-start gap-1.5">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#64748B]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#06076A]">Teks jelas &amp; fokus:</strong>{' '}
+                    Pastikan tulisan <em>No. Batch</em> dan <em>EXP/Daluwarsa</em> tajam, tidak blur.
+                  </span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#64748B]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#06076A]">Bebas silau &amp; bayangan:</strong>{' '}
+                    Hindari pantulan lampu pada kemasan plastik atau strip foil.
+                  </span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#64748B]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#06076A]">Sejajar &amp; tepat sasaran:</strong>{' '}
+                    Foto sisi yang mencetak Batch/EXP (jika dus bertuliskan <em>lihat strip</em>, foto strip-nya).
+                  </span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#64748B]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#06076A]">Format JPG/PNG/WEBP (maks. 10 MB):</strong>{' '}
+                    Gunakan <em>Zoom</em> ke area Batch/EXP lalu klik <em>Pindai Ulang</em> bila perlu.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
             <div
+              ref={previewBoxRef}
               onDragOver={(e) => {
                 e.preventDefault()
                 if (!isDragging) setIsDragging(true)
@@ -757,6 +1060,7 @@ export function OcrScanPage() {
                   }}
                 >
                   <img
+                    ref={previewImgRef}
                     src={previewUrl}
                     alt="Pratinjau kemasan obat untuk verifikasi nomor batch dan kedaluwarsa"
                     style={{
