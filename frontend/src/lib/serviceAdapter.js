@@ -153,6 +153,100 @@ export const authService = {
     }
   },
 
+  async forgotPassword({ email }) {
+    if (!USE_MOCK) {
+      const { data } = await api.post('/auth/forgot-password', { email })
+      return data
+    }
+    await waitMock(180)
+    const db = loadSimDb()
+    const normalizedEmail = email.trim().toLowerCase()
+    const user = db.users.find((u) => u.email.toLowerCase() === normalizedEmail)
+    if (!user) {
+      throw new Error('Email tidak terdaftar pada sistem PALUNG-OS. Hubungi Admin Dinkes untuk pendaftaran akun.')
+    }
+    if (user.is_active === false) {
+      throw new Error('Akun dinonaktifkan oleh Admin Dinas Kesehatan. Hubungi admin untuk mengaktifkan kembali akun Anda.')
+    }
+    const code = String(Math.floor(100000 + Math.random() * 900000))
+    const nextTokens = { ...(db.password_reset_tokens || {}) }
+    nextTokens[user.email.toLowerCase()] = {
+      code,
+      expiresAt: Date.now() + 15 * 60 * 1000,
+    }
+    db.password_reset_tokens = nextTokens
+    appendAudit(db, {
+      actor: user,
+      action: 'PASSWORD_RESET_REQUESTED',
+      entityType: 'users',
+      entityId: String(user.id),
+      oldValues: null,
+      newValues: { email: user.email, delivery: 'local_preview' },
+    })
+    saveSimDb(db)
+    return {
+      message: 'Kode verifikasi 6 digit berhasil dibuat untuk mode simulasi.',
+      email: user.email,
+      expires_in_minutes: 15,
+      dev_reset_code: code,
+    }
+  },
+
+  async resetPassword({ email, code, password, password_confirmation }) {
+    if (!USE_MOCK) {
+      const { data } = await api.post('/auth/reset-password', {
+        email,
+        code,
+        password,
+        password_confirmation,
+      })
+      return data
+    }
+    await waitMock(180)
+    const db = loadSimDb()
+    const normalizedEmail = email.trim().toLowerCase()
+    const user = db.users.find((u) => u.email.toLowerCase() === normalizedEmail)
+    if (!user) {
+      throw new Error('Akun dengan email tersebut tidak ditemukan.')
+    }
+    if (user.is_active === false) {
+      throw new Error('Akun dinonaktifkan oleh Admin Dinas Kesehatan.')
+    }
+    const entry = db.password_reset_tokens?.[user.email.toLowerCase()]
+    if (!entry) {
+      throw new Error('Kode verifikasi tidak ditemukan atau sudah digunakan. Silakan minta kode baru.')
+    }
+    if (Date.now() > entry.expiresAt) {
+      delete db.password_reset_tokens[user.email.toLowerCase()]
+      saveSimDb(db)
+      throw new Error('Kode verifikasi telah kedaluwarsa. Silakan minta kode baru.')
+    }
+    if (code.trim() !== entry.code) {
+      throw new Error('Kode verifikasi tidak valid. Periksa kembali kode 6 digit Anda.')
+    }
+    if (!password || password.length < 8) {
+      throw new Error('Kata sandi baru minimal 8 karakter.')
+    }
+    if (password !== password_confirmation) {
+      throw new Error('Konfirmasi kata sandi tidak cocok.')
+    }
+    user.temp_password = password
+    user.must_change_password = false
+    delete db.password_reset_tokens[user.email.toLowerCase()]
+    appendAudit(db, {
+      actor: user,
+      action: 'PASSWORD_RESET_COMPLETED',
+      entityType: 'users',
+      entityId: String(user.id),
+      oldValues: null,
+      newValues: { email: user.email, tokens_revoked: true },
+    })
+    saveSimDb(db)
+    return {
+      message: 'Kata sandi berhasil diperbarui. Silakan masuk menggunakan kata sandi baru Anda.',
+    }
+  },
+
   async updateProfile(userId, updates) {
     if (!USE_MOCK) {
       const { data } = await api.patch('/auth/profile', updates)

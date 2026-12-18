@@ -4,8 +4,10 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
+  KeyRound,
   Lock,
   Mail,
+  ShieldCheck,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -15,6 +17,7 @@ import { z } from 'zod'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Button } from '@/components/ui/Button'
 import { FormField } from '@/components/ui/FormField'
+import { Modal } from '@/components/ui/Modal'
 import { authService } from '@/lib/serviceAdapter'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -33,6 +36,15 @@ function getDefaultRouteForRole(role) {
   return '/login'
 }
 
+function extractErrorMessage(err, fallback) {
+  const validationErrors = err?.response?.data?.errors
+  if (validationErrors && typeof validationErrors === 'object') {
+    const first = Object.values(validationErrors).flat()[0]
+    if (typeof first === 'string' && first) return first
+  }
+  return err?.message || fallback
+}
+
 export function LoginPage() {
   const token = useAuthStore((s) => s.token)
   const existingUser = useAuthStore((s) => s.user)
@@ -43,6 +55,17 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [forgotOpen, setForgotOpen] = useState(false)
+  const [forgotStep, setForgotStep] = useState('request')
+  const [forgotEmail, setForgotEmail] = useState('')
+  const [forgotCode, setForgotCode] = useState('')
+  const [forgotPassword, setForgotPassword] = useState('')
+  const [forgotPasswordConfirm, setForgotPasswordConfirm] = useState('')
+  const [showForgotPassword, setShowForgotPassword] = useState(false)
+  const [forgotLoading, setForgotLoading] = useState(false)
+  const [forgotError, setForgotError] = useState(null)
+  const [devResetCode, setDevResetCode] = useState(null)
+  const [expiresInMinutes, setExpiresInMinutes] = useState(15)
   const [isPointerFineDesktop, setIsPointerFineDesktop] = useState(() => {
     if (typeof window === 'undefined') return false
     return (
@@ -81,6 +104,8 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -103,9 +128,87 @@ export function LoginPage() {
       toast.success(`Masuk sebagai ${session.user.name}`)
       navigate(getDefaultRouteForRole(session.user.role), { replace: true })
     } catch (err) {
-      setFormError(err.message || 'Gagal masuk. Periksa kredensial Anda.')
+      setFormError(extractErrorMessage(err, 'Gagal masuk. Periksa kredensial Anda.'))
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  function handleOpenForgotModal() {
+    const prefilledEmail = getValues('email')?.trim() || ''
+    setForgotEmail(prefilledEmail)
+    setForgotStep('request')
+    setForgotCode('')
+    setForgotPassword('')
+    setForgotPasswordConfirm('')
+    setShowForgotPassword(false)
+    setForgotError(null)
+    setDevResetCode(null)
+    setExpiresInMinutes(15)
+    setForgotOpen(true)
+  }
+
+  async function handleRequestResetCode(event) {
+    event?.preventDefault()
+    const normalized = forgotEmail.trim()
+    if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+      setForgotError('Masukkan alamat email dinas yang valid terlebih dahulu.')
+      return
+    }
+
+    setForgotLoading(true)
+    setForgotError(null)
+    try {
+      const res = await authService.forgotPassword({ email: normalized })
+      setForgotEmail(res?.email || normalized)
+      setDevResetCode(res?.dev_reset_code || null)
+      setExpiresInMinutes(res?.expires_in_minutes || 15)
+      setForgotStep('reset')
+      toast.success(res?.message || 'Kode verifikasi berhasil dibuat.')
+    } catch (err) {
+      setForgotError(extractErrorMessage(err, 'Gagal memproses permintaan reset kata sandi.'))
+    } finally {
+      setForgotLoading(false)
+    }
+  }
+
+  async function handleResetPassword(event) {
+    event.preventDefault()
+    const cleanedCode = forgotCode.trim()
+    if (cleanedCode.length !== 6) {
+      setForgotError('Kode verifikasi harus terdiri dari 6 digit.')
+      return
+    }
+    if (forgotPassword.length < 8) {
+      setForgotError('Kata sandi baru minimal 8 karakter.')
+      return
+    }
+    if (forgotPassword !== forgotPasswordConfirm) {
+      setForgotError('Konfirmasi kata sandi baru tidak cocok.')
+      return
+    }
+
+    setForgotLoading(true)
+    setForgotError(null)
+    try {
+      const res = await authService.resetPassword({
+        email: forgotEmail.trim(),
+        code: cleanedCode,
+        password: forgotPassword,
+        password_confirmation: forgotPasswordConfirm,
+      })
+      setValue('email', forgotEmail.trim(), { shouldValidate: true })
+      setValue('password', '')
+      setForgotOpen(false)
+      setForgotCode('')
+      setForgotPassword('')
+      setForgotPasswordConfirm('')
+      setDevResetCode(null)
+      toast.success(res?.message || 'Kata sandi berhasil diperbarui.')
+    } catch (err) {
+      setForgotError(extractErrorMessage(err, 'Gagal menyimpan kata sandi baru.'))
+    } finally {
+      setForgotLoading(false)
     }
   }
 
@@ -342,9 +445,13 @@ export function LoginPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
                   <span className="text-[#504B66]">Sesi terenkripsi Sanctum</span>
-                  <span className="font-medium text-[#2563EB]">
-                    Lupa sandi? Hubungi Admin Dinkes
-                  </span>
+                  <button
+                    type="button"
+                    onClick={handleOpenForgotModal}
+                    className="rounded font-medium text-[#2563EB] transition-colors hover:text-[#002CF3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+                  >
+                    Lupa kata sandi?
+                  </button>
                 </div>
               </motion.div>
 
@@ -393,12 +500,213 @@ export function LoginPage() {
                 <div className="h-px flex-1 bg-[#DCE6FA]" aria-hidden="true" />
               </div>
               <p className="mt-3 text-center text-xs leading-relaxed text-[#504B66]">
-                Penambahan akun petugas dan reset sandi hanya dikelola Admin Dinas Kesehatan.
+                Penambahan akun petugas hanya dikelola Admin Dinas Kesehatan. Gunakan fitur lupa kata sandi bila akses terkendala.
               </p>
             </motion.div>
           </section>
         </main>
       </div>
+
+      <Modal
+        open={forgotOpen}
+        onOpenChange={(nextOpen) => {
+          setForgotOpen(nextOpen)
+          if (!nextOpen) {
+            setForgotError(null)
+          }
+        }}
+        title={forgotStep === 'request' ? 'Lupa Kata Sandi' : 'Atur Ulang Kata Sandi'}
+        description={
+          forgotStep === 'request'
+            ? 'Masukkan email dinas Anda untuk menerima kode verifikasi 6 digit.'
+            : `Masukkan kode verifikasi 6 digit dan kata sandi baru untuk ${forgotEmail}.`
+        }
+        maxWidthClass="max-w-md"
+      >
+        {forgotStep === 'request' ? (
+          <form onSubmit={handleRequestResetCode} className="space-y-4">
+            <FormField
+              id="forgot-email"
+              type="email"
+              label="Email Dinas / Akun"
+              placeholder="nama@palung.local"
+              value={forgotEmail}
+              onChange={(e) => {
+                setForgotEmail(e.target.value)
+                if (forgotError) setForgotError(null)
+              }}
+              autoComplete="email"
+              startAdornment={<Mail className="size-4 text-[#6B7280]" aria-hidden="true" />}
+              hint="Akun aktif akan menerima kode verifikasi 6 digit yang berlaku 15 menit."
+            />
+
+            {forgotError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-[#DC2626]/20 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+              >
+                {forgotError}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setForgotOpen(false)}
+                disabled={forgotLoading}
+                className="rounded-full"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={forgotLoading}
+                className="rounded-full border-0 bg-[#2563EB] text-white hover:bg-[#002CF3]"
+              >
+                {forgotLoading ? 'Memproses...' : 'Kirim Kode Verifikasi'}
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleResetPassword} className="space-y-4">
+            {devResetCode ? (
+              <div className="rounded-2xl border border-[#2563EB]/25 bg-[#EFF6FF] p-3.5 text-xs text-[#1E3A8A]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-semibold">Pratinjau Kode Verifikasi Lokal</p>
+                    <p className="mt-0.5 text-[11px] text-[#3B82F6]">
+                      Server menggunakan mailer log. Kode berlaku {expiresInMinutes} menit:
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotCode(devResetCode)
+                      if (forgotError) setForgotError(null)
+                    }}
+                    className="rounded-full bg-[#2563EB] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#002CF3]"
+                  >
+                    Gunakan Kode
+                  </button>
+                </div>
+                <p className="mt-2 font-mono text-lg font-bold tracking-[0.28em] text-[#06076A]">
+                  {devResetCode}
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-[#DCE6FA] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#475569]">
+                Kode verifikasi 6 digit telah dikirim ke <span className="font-semibold text-[#0F172A]">{forgotEmail}</span> dan berlaku {expiresInMinutes} menit.
+              </div>
+            )}
+
+            <FormField
+              id="forgot-code"
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              label="Kode Verifikasi (6 Digit)"
+              placeholder="Contoh: 482910"
+              value={forgotCode}
+              onChange={(e) => {
+                setForgotCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                if (forgotError) setForgotError(null)
+              }}
+              startAdornment={<KeyRound className="size-4 text-[#6B7280]" aria-hidden="true" />}
+            />
+
+            <FormField
+              id="forgot-password"
+              type={showForgotPassword ? 'text' : 'password'}
+              label="Kata Sandi Baru"
+              placeholder="Minimal 8 karakter"
+              value={forgotPassword}
+              onChange={(e) => {
+                setForgotPassword(e.target.value)
+                if (forgotError) setForgotError(null)
+              }}
+              autoComplete="new-password"
+              startAdornment={<Lock className="size-4 text-[#6B7280]" aria-hidden="true" />}
+              endAdornment={
+                <button
+                  type="button"
+                  onClick={() => setShowForgotPassword((prev) => !prev)}
+                  aria-label={showForgotPassword ? 'Sembunyikan sandi' : 'Lihat sandi'}
+                  className="mr-1.5 flex size-9 items-center justify-center rounded-full text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
+                >
+                  {showForgotPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              }
+            />
+
+            <FormField
+              id="forgot-password-confirm"
+              type={showForgotPassword ? 'text' : 'password'}
+              label="Konfirmasi Kata Sandi Baru"
+              placeholder="Ulangi kata sandi baru"
+              value={forgotPasswordConfirm}
+              onChange={(e) => {
+                setForgotPasswordConfirm(e.target.value)
+                if (forgotError) setForgotError(null)
+              }}
+              autoComplete="new-password"
+              startAdornment={<ShieldCheck className="size-4 text-[#6B7280]" aria-hidden="true" />}
+            />
+
+            {forgotError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-[#DC2626]/20 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+              >
+                {forgotError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotStep('request')
+                    setForgotError(null)
+                  }}
+                  disabled={forgotLoading}
+                  className="text-xs font-medium text-[#475569] hover:text-[#0F172A] hover:underline"
+                >
+                  Ganti Email
+                </button>
+                <span className="text-xs text-slate-300">•</span>
+                <button
+                  type="button"
+                  onClick={handleRequestResetCode}
+                  disabled={forgotLoading}
+                  className="text-xs font-medium text-[#2563EB] hover:text-[#002CF3] hover:underline"
+                >
+                  Kirim Ulang Kode
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setForgotOpen(false)}
+                  disabled={forgotLoading}
+                  className="rounded-full"
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={forgotLoading}
+                  className="rounded-full border-0 bg-[#2563EB] text-white hover:bg-[#002CF3]"
+                >
+                  {forgotLoading ? 'Menyimpan...' : 'Simpan Sandi Baru'}
+                </Button>
+              </div>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   )
 }
