@@ -62,8 +62,6 @@ const ACTION_TEXT = {
   USER_REACTIVATED: 'Akun Petugas Diaktifkan',
   USER_DEACTIVATED: 'Akun Petugas Dinonaktifkan',
   PROFILE_UPDATED: 'Profil Diperbarui',
-  PASSWORD_RESET_REQUESTED: 'Permintaan Reset Sandi',
-  PASSWORD_RESET_COMPLETED: 'Reset Kata Sandi Selesai',
 }
 
 function formatRoleLabel(role) {
